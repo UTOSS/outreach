@@ -1,16 +1,11 @@
-import type { LeadershipProfile } from "@/components/leadership-accordion";
-
-export const leadershipIds = [
-  "joonseo-park",
-  "boris-potapov",
-  "daniel-tao-huang",
-  "yuxuan",
-  "joe-dai",
-  "diego-ciudad-real-escalante",
-  "edwyn-zhou",
-  "harshit-sohaney",
-  "robert-saab",
-] as const;
+export type LeadershipProfile = {
+  id: string;
+  name: string;
+  role: string;
+  blurb: string;
+  imageSrc: string | null;
+  initials: string;
+};
 
 export const leadership: readonly LeadershipProfile[] = [
   {

@@ -1,8 +1,10 @@
 ﻿import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+
+import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { SideNav } from "@/components/side-nav";
+
+import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,8 +17,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "UTOSS Dashboard",
-  description: "University of Toronto Open Source Society prototype dashboard.",
+  title: "University of Toronto Open Source Students",
+  description:
+    "UTOSS is U of T's first student club dedicated to open source. We build open software and hardware, mentor contributors, and grow future open source leaders.",
+  openGraph: {
+    title: "University of Toronto Open Source Students",
+    description:
+      "Building the open future through open source software, hardware, and community.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -27,15 +36,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <div className="mx-auto w-full max-w-6xl px-4">
-          <Header />
-          <div className="flex min-h-screen gap-6">
-            <SideNav />
-            <main className="w-full flex-1 pb-16 pt-6 lg:pt-4">
-              {children}
-            </main>
-          </div>
-        </div>
+        <a
+          href="#about"
+          className="sr-only z-[100] bg-[var(--utoss-bg)] px-4 py-3 text-sm text-[var(--utoss-text)] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
+        <Header />
+        <main>{children}</main>
+        <Footer />
       </body>
     </html>
   );

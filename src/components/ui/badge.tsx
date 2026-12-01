@@ -4,15 +4,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border border-[var(--utoss-border)] px-2.5 py-0.5 text-xs font-medium",
+  "inline-flex items-center rounded-full border border-[var(--utoss-border)] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em]",
   {
     variants: {
       variant: {
-        default: "text-[var(--utoss-text)]",
-        accent: "border-[#1f6feb66] text-[#58a6ff]",
-        success: "border-[#3fb95066] text-[var(--utoss-green)]",
-        warning: "border-[#d2992266] text-[var(--utoss-yellow)]",
-        danger: "border-[#f8514966] text-[var(--utoss-red)]",
+        default: "text-[var(--utoss-muted)]",
+        accent:
+          "border-[var(--utoss-border-strong)] bg-[var(--utoss-surface-2)] text-[var(--utoss-text)]",
+        success:
+          "border-[var(--utoss-border-strong)] text-[var(--utoss-text)]",
+        warning: "text-[var(--utoss-muted)]",
+        danger:
+          "border-dashed border-[var(--utoss-border-strong)] text-[var(--utoss-muted)]",
       },
     },
     defaultVariants: {

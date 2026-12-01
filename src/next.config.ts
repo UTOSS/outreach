@@ -1,8 +1,20 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
+  async redirects() {
+    return [
+      { source: "/projects", destination: "/#projects", permanent: false },
+      {
+        source: "/projects/:slug*",
+        destination: "/#projects",
+        permanent: false,
+      },
+      { source: "/leadership", destination: "/#community", permanent: false },
+      { source: "/events", destination: "/#schedule", permanent: false },
+      { source: "/contact", destination: "/#join", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

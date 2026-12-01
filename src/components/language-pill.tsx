@@ -1,17 +1,22 @@
-﻿import { languageColors } from "@/lib/mock";
-
-export function LanguagePill({ language }: { language: string }) {
-  const color = languageColors[language] ?? "#8b949e";
+﻿export function LanguagePill({
+  language,
+  inverted = false,
+}: {
+  language: string;
+  inverted?: boolean;
+}) {
   return (
-    <div className="flex items-center gap-2 text-xs text-[var(--utoss-muted)]">
+    <div
+      className={`flex items-center gap-2 text-xs ${
+        inverted ? "text-white/70" : "text-[var(--utoss-muted)]"
+      }`}
+    >
       <span
-        className="h-2 w-2 rounded-full"
-        style={{ backgroundColor: color }}
+        className={`h-2 w-2 rounded-full ${
+          inverted ? "bg-white/70" : "bg-[var(--utoss-muted)]"
+        }`}
       />
       <span>{language}</span>
     </div>
   );
 }
-
-
-

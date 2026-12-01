@@ -18,6 +18,7 @@ export type Project = {
   lastUpdated: string;
   updatedAt: string;
   readme: string;
+  imageSrc?: string;
   techStack: string[];
 };
 
@@ -29,16 +30,6 @@ export type Contributor = {
   recentActivity: string;
 };
 
-export type Issue = {
-  id: string;
-  title: string;
-  repo: string;
-  labels: string[];
-  status: "Open" | "Closed";
-  difficulty: Difficulty;
-  updatedAt: string;
-};
-
 export type ActivityItem = {
   id: string;
   actor: string;
@@ -46,24 +37,6 @@ export type ActivityItem = {
   target: string;
   timeAgo: string;
   type: "merge" | "issue" | "release" | "comment" | "review";
-};
-
-export type EventItem = {
-  id: string;
-  title: string;
-  date: string;
-  time: string;
-  location: string;
-  description: string;
-  tags: string[];
-};
-
-export type BlogPost = {
-  id: string;
-  title: string;
-  date: string;
-  tags: string[];
-  content: string;
 };
 
 export const languageColors: Record<string, string> = {
@@ -210,7 +183,7 @@ export const projects: Project[] = [
     lastUpdated: "2 days ago",
     updatedAt: "2026-03-10",
     readme:
-      "# RISC-V CPU\n\nUTOSS's flagship hardware effort is an open source RV32I CPU built in public.\n\n## Current status\n- Functional multi-cycle core\n- FPGA prototype running arithmetic workloads\n- Clean regression flow using open source verification tools\n\n## Next milestones\n- Expand ISA support with bit-manipulation and CSR features\n- Move to a pipelined core\n- Work toward a Fall 2026 tapeout and long-term Linux boot target",
+      "# RISC-V CPU\n\nUTOSS's flagship hardware effort is an open source RV32I CPU built in public.\n\n## Current status\n- Functional multi-cycle core\n- FPGA prototype running arithmetic workloads\n- Clean regression flow using open source verification tools\n\n## Next milestones\n- Expand ISA support with bit-manipulation and CSR features\n- Move to a pipelined core\n- Work toward a Fall 2026 tapeout and long-term Linux boot target\n\n## Accomplishments\n- Maintaining both FPGA and ASIC development tracks\n- Preparing the design for real silicon via TinyTapeOut\n- Building and maintaining an in-house UART controller\n\n## Join the team\nJoin the RISC-V team if you want serious digital design, verification, and open hardware development in a collaborative environment. This track is a good fit for students interested in computer architecture, RTL design, FPGA workflows, or ASIC preparation.",
     techStack: ["SystemVerilog", "Verilator", "SVLint", "RISCOF", "FPGA"],
   },
   {
@@ -237,7 +210,8 @@ export const projects: Project[] = [
     lastUpdated: "1 day ago",
     updatedAt: "2026-03-11",
     readme:
-      "# Firefox\n\nUTOSS contributors work on one of the world's largest open source codebases in collaboration with Mozilla engineers.\n\n## What members do\n- Contribute upstream bug fixes\n- Build and maintain Selenium-based smoke tests\n- Work on security-preserving features such as Copy-Clean-Link\n\n## Why it matters\nMembers gain experience with industry-standard review, testing, and debugging workflows while contributing directly to a production browser.",
+      "# Firefox\n\nUTOSS contributors work on one of the world's largest open source codebases in collaboration with Mozilla engineers.\n\n## What members do\n- Contribute upstream bug fixes\n- Build and maintain Selenium-based smoke tests\n- Work on security-preserving features such as Copy-Clean-Link\n\n## Skills\nRust, C/C++, Python, unit testing, HTML/CSS, JavaScript, GeckoDriver, CI/CD, Git, YAML\n\n## Why it matters\nMembers gain experience with industry-standard review, testing, and debugging workflows while contributing directly to a production browser.\n\n## Accomplishments\n- 10+ bugs closed\n- 5+ members in DTE Contributors, a volunteer team that works directly with Mozilla employees to resolve bugs\n\n## Join the team\nJoin the Firefox team if you want hands-on experience contributing to a large production browser and learning how real upstream bug fixing works. It is a strong entry point for students interested in open source workflows, testing, and shipping fixes that reach real users.",
+    imageSrc: "/firefox.jpg",
     techStack: ["JavaScript", "Selenium", "PyTest", "Mozilla Tooling"],
   },
   {
@@ -264,191 +238,8 @@ export const projects: Project[] = [
     lastUpdated: "4 days ago",
     updatedAt: "2026-03-07",
     readme:
-      "# FPGA Development Board\n\nThis hardware track is designing an open FPGA development board that other students and teams can learn from, replicate, and eventually use for RTL prototyping.\n\n## Current work\n- Component and peripheral selection\n- Clocking, power, and voltage planning\n- Schematic capture and early layout work\n\n## Open source approach\nThe team uses KiCad and plans to publish research notes, schematics, and board documentation as the design matures.",
+      "# FPGA Development Board\n\nThis hardware track is designing an open FPGA development board that other students and teams can learn from, replicate, and eventually use for RTL prototyping.\n\n## Current work\n- Component and peripheral selection\n- Clocking, power, and voltage planning\n- Schematic capture and early layout work\n\n## Current focus\n- Reviewing the power tree and board architecture\n- Completing schematic capture before layout\n- Documenting decisions so the board can be replicated\n\n## Open source approach\nThe team uses KiCad and plans to publish research notes, schematics, and board documentation as the design matures.\n\n## Accomplishments\n- Board architecture decided and peripherals selected\n- Early schematic review completed, with layout in progress\n\n## Join the team\nJoin the FPGA devboard team if you want practical experience in open hardware, from component selection and schematic capture to PCB layout and board bring-up. Beginners are welcome — the team documents as it goes so new members can pick up the work.",
     techStack: ["KiCad", "PCB Design", "FPGA", "Hardware Bring-up"],
-  },
-];
-
-export const issues: Issue[] = [
-  {
-    id: "issue-1",
-    title: "Add onboarding checklist to Maple Portal",
-    repo: "maple-portal",
-    labels: ["good-first-issue", "docs"],
-    status: "Open",
-    difficulty: "Beginner",
-    updatedAt: "3 hours ago",
-  },
-  {
-    id: "issue-2",
-    title: "Fix dark mode contrast in cards",
-    repo: "utoss-ui-kit",
-    labels: ["bug", "good-first-issue"],
-    status: "Open",
-    difficulty: "Beginner",
-    updatedAt: "1 day ago",
-  },
-  {
-    id: "issue-3",
-    title: "Add dataset caching layer",
-    repo: "openlab-os",
-    labels: ["feature", "help-wanted"],
-    status: "Open",
-    difficulty: "Advanced",
-    updatedAt: "2 days ago",
-  },
-  {
-    id: "issue-4",
-    title: "Document infra module setup",
-    repo: "infra-blueprint",
-    labels: ["docs", "good-first-issue"],
-    status: "Open",
-    difficulty: "Beginner",
-    updatedAt: "4 days ago",
-  },
-  {
-    id: "issue-5",
-    title: "Improve CLI completion performance",
-    repo: "campus-cli",
-    labels: ["performance", "help-wanted"],
-    status: "Open",
-    difficulty: "Intermediate",
-    updatedAt: "5 days ago",
-  },
-  {
-    id: "issue-6",
-    title: "Add contributor spotlight section",
-    repo: "good-first-issues",
-    labels: ["feature"],
-    status: "Closed",
-    difficulty: "Beginner",
-    updatedAt: "1 week ago",
-  },
-  {
-    id: "issue-7",
-    title: "Refactor signal preprocessing pipeline",
-    repo: "signal-lab",
-    labels: ["refactor", "help-wanted"],
-    status: "Open",
-    difficulty: "Advanced",
-    updatedAt: "2 weeks ago",
-  },
-  {
-    id: "issue-8",
-    title: "Add tagging support to graph search",
-    repo: "knowledge-graph",
-    labels: ["feature", "help-wanted"],
-    status: "Open",
-    difficulty: "Intermediate",
-    updatedAt: "1 week ago",
-  },
-  {
-    id: "issue-9",
-    title: "Update API docs with new endpoints",
-    repo: "openlab-os",
-    labels: ["docs"],
-    status: "Closed",
-    difficulty: "Beginner",
-    updatedAt: "3 days ago",
-  },
-  {
-    id: "issue-10",
-    title: "Add analytics dashboard skeleton",
-    repo: "maple-portal",
-    labels: ["feature", "good-first-issue"],
-    status: "Open",
-    difficulty: "Beginner",
-    updatedAt: "6 days ago",
-  },
-  {
-    id: "issue-11",
-    title: "Improve hover states for buttons",
-    repo: "utoss-ui-kit",
-    labels: ["design", "good-first-issue"],
-    status: "Open",
-    difficulty: "Beginner",
-    updatedAt: "8 days ago",
-  },
-  {
-    id: "issue-12",
-    title: "Audit security baseline",
-    repo: "infra-blueprint",
-    labels: ["security"],
-    status: "Open",
-    difficulty: "Advanced",
-    updatedAt: "9 days ago",
-  },
-  {
-    id: "issue-13",
-    title: "Add new dataset loader",
-    repo: "signal-lab",
-    labels: ["feature"],
-    status: "Closed",
-    difficulty: "Intermediate",
-    updatedAt: "2 weeks ago",
-  },
-  {
-    id: "issue-14",
-    title: "Rewrite install script",
-    repo: "campus-cli",
-    labels: ["bug"],
-    status: "Open",
-    difficulty: "Intermediate",
-    updatedAt: "3 weeks ago",
-  },
-  {
-    id: "issue-15",
-    title: "Standardize release notes",
-    repo: "good-first-issues",
-    labels: ["docs", "help-wanted"],
-    status: "Open",
-    difficulty: "Beginner",
-    updatedAt: "5 days ago",
-  },
-  {
-    id: "issue-16",
-    title: "Add search suggestions",
-    repo: "knowledge-graph",
-    labels: ["feature"],
-    status: "Open",
-    difficulty: "Intermediate",
-    updatedAt: "6 days ago",
-  },
-  {
-    id: "issue-17",
-    title: "Upgrade notebooks to new kernel",
-    repo: "signal-lab",
-    labels: ["maintenance"],
-    status: "Open",
-    difficulty: "Advanced",
-    updatedAt: "1 month ago",
-  },
-  {
-    id: "issue-18",
-    title: "Add auto-sync for events feed",
-    repo: "maple-portal",
-    labels: ["feature", "help-wanted"],
-    status: "Open",
-    difficulty: "Intermediate",
-    updatedAt: "1 day ago",
-  },
-  {
-    id: "issue-19",
-    title: "Improve markdown lint rules",
-    repo: "utoss-docs",
-    labels: ["docs"],
-    status: "Open",
-    difficulty: "Beginner",
-    updatedAt: "2 days ago",
-  },
-  {
-    id: "issue-20",
-    title: "Add login auditing",
-    repo: "infra-blueprint",
-    labels: ["security", "help-wanted"],
-    status: "Open",
-    difficulty: "Advanced",
-    updatedAt: "2 weeks ago",
   },
 ];
 
@@ -551,125 +342,11 @@ export const activities: ActivityItem[] = [
   },
 ];
 
-export const events: EventItem[] = [
-  {
-    id: "event-1",
-    title: "UTOSS Spring Kickoff",
-    date: "Mar 12, 2026",
-    time: "6:00 PM",
-    location: "Bahen Centre, Room 1190",
-    description: "Meet the core team, learn about ongoing OSS projects, and pick a squad.",
-    tags: ["Community", "Onboarding"],
-  },
-  {
-    id: "event-2",
-    title: "Open Source Design Jam",
-    date: "Mar 20, 2026",
-    time: "5:00 PM",
-    location: "Design Lab",
-    description: "Collaborative design sprint to improve UTOSS UI components.",
-    tags: ["Design", "Workshop"],
-  },
-  {
-    id: "event-3",
-    title: "Infrastructure Night",
-    date: "Mar 27, 2026",
-    time: "7:30 PM",
-    location: "Online",
-    description: "Hands-on session for deployment pipelines and infra templates.",
-    tags: ["Infra", "Hands-on"],
-  },
-  {
-    id: "event-4",
-    title: "AI Research Roundtable",
-    date: "Apr 3, 2026",
-    time: "4:00 PM",
-    location: "Myhal Centre",
-    description: "Lightning talks from UTOSS AI projects and open discussion.",
-    tags: ["AI", "Talks"],
-  },
-  {
-    id: "event-5",
-    title: "Docs Sprint",
-    date: "Apr 10, 2026",
-    time: "6:30 PM",
-    location: "Gerstein Library",
-    description: "Collaborate on documentation updates across all repositories.",
-    tags: ["Docs", "Collaboration"],
-  },
-  {
-    id: "event-6",
-    title: "UTOSS Demo Day",
-    date: "Apr 17, 2026",
-    time: "5:30 PM",
-    location: "Hart House",
-    description: "Showcase project milestones, community awards, and next steps.",
-    tags: ["Showcase", "Community"],
-  },
-];
-
-export const blogPosts: BlogPost[] = [
-  {
-    id: "post-1",
-    title: "Welcome to UTOSS Spring 2026",
-    date: "Mar 4, 2026",
-    tags: ["Community", "Onboarding"],
-    content:
-      "We are kicking off a new semester with a refreshed set of open source tracks. This year we are doubling down on mentorship, pairing first-time contributors with project maintainers from day one. Expect a faster path from onboarding to your first merged pull request. We are also expanding our project mix to include systems, AI research tooling, and documentation sprints that make our work accessible to everyone. If you have been curious about open source, this is the best time to join.",
-  },
-  {
-    id: "post-2",
-    title: "Shipping Maple Portal v2",
-    date: "Feb 24, 2026",
-    tags: ["Release", "Web"],
-    content:
-      "Maple Portal v2 brings a sharper focus on student onboarding with a new contributor journey, improved project discovery, and a rebuilt event feed. The redesign includes faster search, consistent UI tokens, and a refreshed dashboard for maintainers. We also added a good-first-issue signal so new contributors can find the right place to start in minutes. Thanks to everyone who tested the release and wrote feedback that made the launch smoother.",
-  },
-  {
-    id: "post-3",
-    title: "How We Triage Issues as a Team",
-    date: "Feb 10, 2026",
-    tags: ["Process", "Docs"],
-    content:
-      "Our triage sessions run every week and are designed to be beginner friendly. We start by labeling new issues, clarifying scope, and identifying blockers. From there we assign a difficulty level and tag opportunities that are a good first issue. The goal is to make it easy for new members to pick meaningful tasks. We also keep a close eye on stale issues and close them with context so the backlog stays healthy and reliable.",
-  },
-  {
-    id: "post-4",
-    title: "OpenLab OS: Building a Reproducible ML Stack",
-    date: "Jan 28, 2026",
-    tags: ["AI", "Infra"],
-    content:
-      "OpenLab OS is our reproducible research environment for machine learning projects. We standardized experiment templates, added dataset registries, and created a simple pipeline runner that keeps results consistent across contributors. The project is focused on making research collaboration easier for students with different levels of experience. We are actively looking for contributors who want to help with tooling, evaluation dashboards, and documentation.",
-  },
-  {
-    id: "post-5",
-    title: "Community Spotlight: UTOSS Docs Sprint",
-    date: "Jan 12, 2026",
-    tags: ["Docs", "Community"],
-    content:
-      "Our docs sprint brought together contributors from across the society to improve the clarity of our onboarding and project guides. We reorganized the contributor handbook, added architecture diagrams, and created small task checklists for new members. The best part was seeing first-year students open their first PRs and get them merged within the hour. Documentation is core infrastructure, and we are proud of the progress the team made.",
-  },
-];
-
 export const stats = {
   projects: 3,
   contributors: 126,
   commitsThisMonth: 412,
-  openIssues: 64,
 };
-
-export const labels = [
-  "good-first-issue",
-  "help-wanted",
-  "bug",
-  "feature",
-  "docs",
-  "security",
-  "design",
-  "performance",
-  "maintenance",
-  "refactor",
-];
 
 export const tags = [
   "Beginner-friendly",
