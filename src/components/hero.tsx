@@ -83,7 +83,7 @@ export function Hero() {
       <div className="relative border-t border-white/15">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-center px-6 py-6 text-xs uppercase tracking-[0.22em] text-white/45">
           <Link
-            href="#about"
+            href="#projects"
             className="group flex items-center gap-3 transition-colors hover:text-white"
           >
             Scroll to explore

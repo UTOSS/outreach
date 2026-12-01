@@ -160,12 +160,23 @@ export const contributors: Contributor[] = [
 
 export const projects: Project[] = [
   {
-    id: "risc-v-cpu",
-    slug: "risc-v-cpu",
-    name: "risc-v-cpu",
+    id: "risc-v",
+    slug: "risc-v",
+    name: "risc-v",
     description:
-      "Open source RV32I CPU project progressing from a functional multi-cycle core toward a pipelined Linux-capable design.",
-    tags: ["Hardware", "Computer Architecture", "Open Source"],
+      "We are building a RISC-V core with open source tools, targeting both ASIC and FPGA platforms.",
+    tags: [
+      "hardware",
+      "computer architecture",
+      "systemverilog",
+      "hdl",
+      "fpga",
+      "asic",
+      "openroad",
+      "DV",
+      "physical design",
+      "CI",
+    ],
     language: "SystemVerilog",
     stars: 58,
     forks: 9,
@@ -215,9 +226,9 @@ export const projects: Project[] = [
     techStack: ["JavaScript", "Selenium", "PyTest", "Mozilla Tooling"],
   },
   {
-    id: "fpga-devboard",
-    slug: "fpga-devboard",
-    name: "fpga-devboard",
+    id: "devboards",
+    slug: "devboards",
+    name: "devboards",
     description:
       "Open FPGA development board initiative covering schematic design, component selection, PCB layout, and public hardware documentation.",
     tags: ["Hardware", "PCB", "Open Source"],

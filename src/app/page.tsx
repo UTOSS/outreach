@@ -6,7 +6,6 @@ import { LeadershipShowcase } from "@/components/leadership-showcase";
 import { ProjectsShowcase } from "@/components/projects-showcase";
 import { ScheduleShowcase } from "@/components/schedule-showcase";
 import { SectionHeading } from "@/components/section-heading";
-import { Button } from "@/components/ui/button";
 import { getUpcomingCalendarEvents } from "@/lib/calendar";
 import { leadership } from "@/lib/leadership";
 
@@ -19,53 +18,34 @@ export default async function HomePage() {
     <>
       <Hero />
 
-      <section id="about" className="border-t border-[var(--utoss-border)]">
-        <div className="mx-auto w-full max-w-6xl px-6 py-20 md:py-28">
-          <SectionHeading
-            index="01"
-            label="About us"
-            title="U of T's first student club dedicated to open source."
-            description="Our goal is to foster future open source leaders and give students the room to thrive in the open source community."
-          />
-
-          <div className="mt-14 max-w-3xl space-y-6 text-base leading-8 text-[var(--utoss-muted)]">
-            <p>
-              UTOSS is a student-run open source community at the University of
-              Toronto. We build both software and hardware in public, and we
-              create space for students to learn, contribute to real projects,
-              and grow through mentorship, workshops, and hands-on experience.
-            </p>
-            <p>
-              There is no application and no interview. Members start by
-              showing up, picking a team, and making meaningful contributions.
-              Everything we ship is open, and everyone is welcome to learn
-              alongside us.
-            </p>
-            <div className="pt-2">
-              <Button variant="outline" asChild>
-                <Link href="#projects">
-                  Explore our projects
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section id="projects" className="border-t border-[var(--utoss-border)]">
         <div className="mx-auto w-full max-w-6xl px-6 py-20 md:py-28">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
-              index="02"
+              index="01"
               label="Projects"
-              title="Work that ships in public."
-              description="Open any project for the full brief, current stack, and a contributing guide — all without leaving this page."
             />
+            <p className="mt-5 max-w-3xl text-base leading-7 text-[var(--utoss-muted)] md:text-lg md:leading-8">
+              We build open source hardware and contribute to open source
+              software. Check out our projects below.
+            </p>
           </div>
 
           <div className="mt-14">
             <ProjectsShowcase />
+          </div>
+        </div>
+      </section>
+
+      <section id="schedule" className="border-t border-[var(--utoss-border)]">
+        <div className="mx-auto w-full max-w-6xl px-6 py-20 md:py-28">
+          <SectionHeading
+            index="02"
+            label="Schedule"
+          />
+
+          <div className="mt-12">
+            <ScheduleShowcase events={scheduleEvents} />
           </div>
         </div>
       </section>
@@ -78,8 +58,6 @@ export default async function HomePage() {
           <SectionHeading
             index="03"
             label="Community"
-            title="The people behind UTOSS."
-            description="Student leaders guide our teams, projects, and community work."
           />
 
           <div className="mt-14">
@@ -92,21 +70,6 @@ export default async function HomePage() {
             <div className="mt-6">
               <LeadershipShowcase leadership={leadership} />
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="schedule" className="border-t border-[var(--utoss-border)]">
-        <div className="mx-auto w-full max-w-6xl px-6 py-20 md:py-28">
-          <SectionHeading
-            index="04"
-            label="Schedule"
-            title="Show up, build, repeat."
-            description="Weekly meetings, workshops, design jams, and demo days. Events are open to everyone, whether you have contributed before or not."
-          />
-
-          <div className="mt-12">
-            <ScheduleShowcase events={scheduleEvents} />
           </div>
         </div>
       </section>

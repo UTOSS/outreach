@@ -7,10 +7,9 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
-  { href: "#about", label: "About" },
   { href: "#projects", label: "Projects" },
-  { href: "#community", label: "Community" },
   { href: "#schedule", label: "Schedule" },
+  { href: "#community", label: "Community" },
   { href: "#join", label: "Join" },
 ];
 

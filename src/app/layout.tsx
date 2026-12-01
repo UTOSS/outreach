@@ -37,7 +37,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <a
-          href="#about"
+          href="#projects"
           className="sr-only z-[100] bg-[var(--utoss-bg)] px-4 py-3 text-sm text-[var(--utoss-text)] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Skip to content
