@@ -6,12 +6,15 @@ import { ProjectsShowcase } from "@/components/projects-showcase";
 import { ScheduleShowcase } from "@/components/schedule-showcase";
 import { SectionHeading } from "@/components/section-heading";
 import { getUpcomingCalendarEvents } from "@/lib/calendar";
-import { CALENDAR_REVALIDATE_SECONDS } from "@/lib/calendar-config";
+import { getProjects } from "@/lib/projects";
 
-export const revalidate = CALENDAR_REVALIDATE_SECONDS;
+export const revalidate = 300;
 
 export default async function HomePage() {
-  const scheduleEvents = await getUpcomingCalendarEvents();
+  const [scheduleEvents, projects] = await Promise.all([
+    getUpcomingCalendarEvents(),
+    getProjects(),
+  ]);
   const scheduleInitialDate = new Date().toISOString();
 
   return (
@@ -32,7 +35,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-14">
-            <ProjectsShowcase />
+            <ProjectsShowcase projects={projects} />
           </div>
         </div>
       </section>

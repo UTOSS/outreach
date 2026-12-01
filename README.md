@@ -69,10 +69,102 @@ Only `/` is a page route. Legacy paths such as `/projects`, `/leadership`,
 
 ## Updating content
 
-### Projects and shared content
+### Projects
 
-Project data lives in `src/lib/mock.ts`. Project cards and the project modal read
-from this file.
+Each project is one markdown file in `src/content/projects/`. The filename is the
+slug used in URLs and visuals; the frontmatter drives the card and modal, and the
+body is the project overview rendered in the modal.
+
+```markdown
+---
+name: firefox
+description: One-sentence summary shown on the project card.
+tags: Software, Browser, Beginner-friendly
+languages: JavaScript, Rust, C++, Python
+status: Active
+difficulty: Beginner
+order: 2
+stars: 84
+forks: 16
+activityScore: 91
+updatedAt: 2026-03-11
+leads: Edwyn Zhou, Diego Ciudad Real Escalante
+contributors: edwyn-zhou, diego-ciudad-real-escalante
+techStack: JavaScript, Selenium, PyTest
+image: /firefox.jpg
+repo: mozilla-firefox/firefox
+---
+
+# Firefox
+
+Markdown overview goes here.
+```
+
+To add a project, copy an existing file, rename it to the new slug, and edit the
+frontmatter and body. `src/lib/projects.ts` discovers files automatically and
+sorts them by `order`; no code changes are needed.
+
+`status` accepts `Active`, `Looking for maintainers`, or `Maintenance`;
+`difficulty` accepts `Beginner`, `Intermediate`, or `Advanced`. List fields are
+comma-separated, so `languages: JavaScript, Rust, C++` renders one pill per
+language. `leads` lists the project leads by name and renders under the project
+overview in the modal.
+
+When `repo` is set (`owner/name`), stars, forks, and the "updated" label are
+refreshed from the GitHub API at build/revalidation time, falling back to the
+frontmatter values if the request fails. Set `GITHUB_TOKEN` to raise the API
+rate limit.
+
+`repo` also drives the modal tabs:
+
+- **Overview** renders the repo's `README.md`. If the repo has none, the local
+  markdown body is used; if that is empty too, the tab says so and links to the
+  repository. The local body is also what you get when there is no `repo` or the
+  repo can't be resolved (typo, private, network error).
+- **Contributing** renders `CONTRIBUTING.md` when present (checked at the root,
+  `.github/`, and `docs/`). If the repo has none, a local guide from the project
+  file is used; failing that, the tab explains that no guide was found and links
+  to the repository. Projects without a `repo` use the local guide or the
+  built-in checklist.
+
+#### Local contributing guide
+
+To write a guide without adding a second file, split the project body with
+`<!-- contributing -->`:
+
+```markdown
+# RISC-V CPU
+
+Overview content shown in the Overview tab.
+
+<!-- contributing -->
+
+## How to contribute
+
+Custom steps for this project.
+```
+
+Everything after the marker fills the Contributing tab. It beats the
+"no CONTRIBUTING.md found" notice, but a `CONTRIBUTING.md` in the repo still
+takes precedence. A project without the marker behaves exactly as before.
+
+Content is read from `raw.githubusercontent.com` and cached for an hour, so
+updates ship without a redeploy.
+
+#### Contributors
+
+`contributors` is a comma-separated list of names rendered in the project modal.
+To show the real contributor list from GitHub instead, set `contributors: *` and
+make sure the project also has a `repo`.
+
+Nothing is fetched at build time or on page load: the modal shows a
+"View contributors" button, and the list is requested from
+`/api/projects/<slug>/contributors` only after a visitor opens it. The response
+is cached for an hour and GitHub bots are filtered out.
+
+This is opt-in per project on purpose — Firefox keeps its curated list because
+its upstream repository has thousands of contributors. Projects without `*` never
+hit the endpoint.
 
 ### Leadership
 

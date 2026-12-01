@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { isValidElement, useEffect, useId, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -6,19 +6,22 @@ import type { Components } from "react-markdown";
 import mermaid from "mermaid";
 
 import { Card } from "@/components/ui/card";
-import type { Project } from "@/lib/mock";
+import type { Project } from "@/lib/projects";
 
-const RISC_V_REPO_BLOB_URL = "https://github.com/UTOSS/risc-v/blob/main/";
-const RISC_V_REPO_RAW_URL = "https://raw.githubusercontent.com/UTOSS/risc-v/main/";
+const isAbsolute = (url: string) =>
+  /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url);
 
-const transformRiscVReadmeUrl = (url: string, key: string) => {
-  if (/^(https?:|mailto:|#)/i.test(url)) return url;
-  if (/^(data:|javascript:|vbscript:)/i.test(url)) return "";
+const resolveUrl = (
+  repo: string | undefined,
+  url: string | undefined,
+  kind: "blob" | "raw",
+) => {
+  if (!url || !repo || isAbsolute(url) || url.startsWith("#")) return url;
 
-  return new URL(
-    url,
-    key === "src" ? RISC_V_REPO_RAW_URL : RISC_V_REPO_BLOB_URL,
-  ).href;
+  const path = url.replace(/^\.?\//, "");
+  return kind === "raw"
+    ? `https://raw.githubusercontent.com/${repo}/HEAD/${path}`
+    : `https://github.com/${repo}/blob/HEAD/${path}`;
 };
 
 function MermaidDiagram({ chart }: { chart: string }) {
@@ -70,7 +73,7 @@ function MermaidDiagram({ chart }: { chart: string }) {
   );
 }
 
-const markdownComponents: Components = {
+const createMarkdownComponents = (repo?: string): Components => ({
   h1: ({ children, ...props }) => (
     <h2 className="text-lg font-semibold" {...props}>
       {children}
@@ -81,8 +84,13 @@ const markdownComponents: Components = {
       {children}
     </h3>
   ),
+  h3: ({ children, ...props }) => (
+    <h4 className="text-sm font-semibold text-[var(--utoss-text)]" {...props}>
+      {children}
+    </h4>
+  ),
   p: ({ children, ...props }) => (
-    <p className="text-sm text-[var(--utoss-muted)]" {...props}>
+    <p className="text-sm leading-7 text-[var(--utoss-muted)]" {...props}>
       {children}
     </p>
   ),
@@ -94,10 +102,42 @@ const markdownComponents: Components = {
       {children}
     </ul>
   ),
+  ol: ({ children, ...props }) => (
+    <ol
+      className="list-decimal space-y-1 pl-5 text-sm text-[var(--utoss-muted)]"
+      {...props}
+    >
+      {children}
+    </ol>
+  ),
   li: ({ children, ...props }) => (
     <li className="text-sm text-[var(--utoss-muted)]" {...props}>
       {children}
     </li>
+  ),
+  a: ({ children, href }) => (
+    <a
+      href={resolveUrl(repo, href, "blob")}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="underline decoration-[var(--utoss-border-strong)] underline-offset-2 transition-colors hover:text-[var(--utoss-text)]"
+    >
+      {children}
+    </a>
+  ),
+  img: ({ src, alt }) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={resolveUrl(repo, typeof src === "string" ? src : undefined, "raw")}
+      alt={alt ?? ""}
+      loading="lazy"
+      className="max-w-full rounded-xl border border-[var(--utoss-border)]"
+    />
+  ),
+  blockquote: ({ children }) => (
+    <blockquote className="border-l-2 border-[var(--utoss-border-strong)] pl-4 text-sm italic text-[var(--utoss-muted)]">
+      {children}
+    </blockquote>
   ),
   code: ({ className, children, ...props }) => {
     if (className?.split(" ").includes("language-mermaid")) {
@@ -116,35 +156,63 @@ const markdownComponents: Components = {
     }
 
     return (
-      <pre className="overflow-x-auto rounded-md bg-[var(--utoss-surface-2)] p-4 text-xs">
+      <pre className="u-scrollbar overflow-x-auto rounded-xl border border-[var(--utoss-border)] bg-[var(--utoss-surface-2)] p-4 text-xs leading-6">
         {children}
       </pre>
     );
   },
-};
+  table: ({ children }) => (
+    <div className="u-scrollbar overflow-x-auto">
+      <table className="w-full border-collapse text-left text-sm">
+        {children}
+      </table>
+    </div>
+  ),
+  th: ({ children }) => (
+    <th className="border-b border-[var(--utoss-border-strong)] px-3 py-2 text-xs font-semibold uppercase">
+      {children}
+    </th>
+  ),
+  td: ({ children }) => (
+    <td className="border-b border-[var(--utoss-border)] px-3 py-2 text-sm text-[var(--utoss-muted)]">
+      {children}
+    </td>
+  ),
+  hr: () => <hr className="border-[var(--utoss-border)]" />,
+});
 
-export function ProjectTabs({
-  project,
-  readme = project.readme,
-}: {
-  project: Project;
-  readme?: string;
-}) {
+export function ProjectTabs({ project }: { project: Project }) {
+  const markdownComponents = createMarkdownComponents(project.repo);
+
   return (
     <Card className="p-5">
       <div className="space-y-4">
         <p className="u-label">Overview</p>
-        <ReactMarkdown
-          components={markdownComponents}
-          urlTransform={
-            project.slug === "risc-v" ? transformRiscVReadmeUrl : undefined
-          }
-        >
-          {readme}
-        </ReactMarkdown>
+        {project.readmeSource === "missing" ? (
+          <div className="rounded-xl border border-dashed border-[var(--utoss-border-strong)] p-5">
+            <p className="text-sm font-medium">No README.md found</p>
+            <p className="mt-2 text-sm leading-6 text-[var(--utoss-muted)]">
+              We could not load a README for {project.name}.
+            </p>
+            {project.repo ? (
+              <a
+                href={`https://github.com/${project.repo}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex text-sm underline underline-offset-2"
+              >
+                Browse {project.repo} <span aria-hidden="true">→</span>
+              </a>
+            ) : null}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <ReactMarkdown components={markdownComponents}>
+              {project.readme}
+            </ReactMarkdown>
+          </div>
+        )}
       </div>
     </Card>
   );
 }
-
-
