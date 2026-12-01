@@ -1,6 +1,10 @@
 export const CALENDAR_ID = "utoss.execs@gmail.com";
 export const CALENDAR_TIME_ZONE = "America/Toronto";
-export const SCHEDULE_WINDOW_DAYS = 90;
+export const CALENDAR_RANGE_START = "2025-09-01T00:00:00.000Z";
+export const CALENDAR_RANGE_END = "2027-04-01T00:00:00.000Z";
+export const CALENDAR_MIN_MONTH = "2025-09";
+export const CALENDAR_MAX_MONTH = "2027-03";
+export const CALENDAR_REVALIDATE_SECONDS = 300;
 
 export const CALENDAR_ICS_URL = `https://calendar.google.com/calendar/ical/${encodeURIComponent(
   CALENDAR_ID,

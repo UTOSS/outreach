@@ -65,9 +65,9 @@ export function Hero() {
             <Image
               src="/Discord-Symbol-Blurple.svg"
               alt=""
-              width={18}
-              height={18}
-              className="h-[18px] w-[18px] brightness-0 invert"
+              width={24}
+              height={24}
+              className="h-6 w-6 brightness-0 invert"
             />
             Join UTOSS
           </Link>

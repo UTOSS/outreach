@@ -1,6 +1,11 @@
 import ICAL from "ical.js";
 
-import { CALENDAR_ICS_URL, SCHEDULE_WINDOW_DAYS } from "@/lib/calendar-config";
+import {
+  CALENDAR_ICS_URL,
+  CALENDAR_RANGE_END,
+  CALENDAR_RANGE_START,
+  CALENDAR_REVALIDATE_SECONDS,
+} from "@/lib/calendar-config";
 
 export type CalendarEvent = {
   id: string;
@@ -14,9 +19,28 @@ export type CalendarEvent = {
   online: boolean;
 };
 
-const WINDOW_DAYS = SCHEDULE_WINDOW_DAYS;
-const MAX_EVENTS = 80;
 const MAX_RECURRENCE_STEPS = 2000;
+const MANUAL_CALENDAR_EVENTS: CalendarEvent[] = [
+  {
+    id: "manual-winter-break-2026",
+    title: "Winter break",
+    description: "",
+    location: "",
+    start: "2026-12-05T00:00:00.000Z",
+    end: "2027-01-07T00:00:00.000Z",
+    allDay: true,
+    recurring: false,
+    online: false,
+  },
+];
+
+const getManualCalendarEvents = () => {
+  return MANUAL_CALENDAR_EVENTS.filter(
+    (event) =>
+      new Date(event.end) >= new Date(CALENDAR_RANGE_START) &&
+      new Date(event.start) < new Date(CALENDAR_RANGE_END),
+  );
+};
 
 const decodeEntities = (value: string) =>
   value
@@ -72,11 +96,13 @@ const getExdates = (component: ICAL.Component) => {
   return exdates;
 };
 
-export function parseCalendarEvents(source: string, now = new Date()) {
+export function parseCalendarEvents(
+  source: string,
+  windowStart = new Date(CALENDAR_RANGE_START),
+  windowEnd = new Date(CALENDAR_RANGE_END),
+) {
   const component = new ICAL.Component(ICAL.parse(source));
   const vevents = component.getAllSubcomponents("vevent");
-  const windowStart = now;
-  const windowEnd = new Date(now.getTime() + WINDOW_DAYS * 24 * 60 * 60 * 1000);
 
   const baseEvents: { event: ICAL.Event; exdates: Set<number> }[] = [];
   const overrides: ICAL.Event[] = [];
@@ -140,10 +166,7 @@ export function parseCalendarEvents(source: string, now = new Date()) {
 
       addEvent(event, start, new Date(startTime + durationMs));
 
-      if (results.size >= MAX_EVENTS) break;
     }
-
-    if (results.size >= MAX_EVENTS) break;
   }
 
   for (const override of overrides) {
@@ -156,7 +179,6 @@ export function parseCalendarEvents(source: string, now = new Date()) {
     .sort(
       (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime(),
     )
-    .slice(0, MAX_EVENTS);
 }
 
 export async function getUpcomingCalendarEvents(): Promise<CalendarEvent[]> {
@@ -165,16 +187,21 @@ export async function getUpcomingCalendarEvents(): Promise<CalendarEvent[]> {
       headers: {
         "User-Agent": "UTOSS website calendar sync",
       },
-      next: { revalidate: 3600 },
+      next: { revalidate: CALENDAR_REVALIDATE_SECONDS },
     });
 
     if (!response.ok) {
       throw new Error(`Calendar request failed with ${response.status}`);
     }
 
-    return parseCalendarEvents(await response.text());
+    return [
+      ...parseCalendarEvents(await response.text()),
+      ...getManualCalendarEvents(),
+    ].sort(
+      (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime(),
+    );
   } catch (error) {
     console.error("Unable to load the UTOSS Google Calendar feed", error);
-    return [];
+    return getManualCalendarEvents();
   }
 }

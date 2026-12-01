@@ -27,8 +27,7 @@ export function Footer() {
             </span>
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-6 text-[var(--utoss-muted)]">
-            University of Toronto Open Source Students. Building the open future,
-            one contribution at a time.
+            University of Toronto Open Source Students. Building the open future.
           </p>
         </div>
 

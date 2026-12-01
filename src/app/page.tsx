@@ -2,17 +2,17 @@
 import Link from "next/link";
 
 import { Hero } from "@/components/hero";
-import { LeadershipShowcase } from "@/components/leadership-showcase";
 import { ProjectsShowcase } from "@/components/projects-showcase";
 import { ScheduleShowcase } from "@/components/schedule-showcase";
 import { SectionHeading } from "@/components/section-heading";
 import { getUpcomingCalendarEvents } from "@/lib/calendar";
-import { leadership } from "@/lib/leadership";
+import { CALENDAR_REVALIDATE_SECONDS } from "@/lib/calendar-config";
 
-export const revalidate = 3600;
+export const revalidate = CALENDAR_REVALIDATE_SECONDS;
 
 export default async function HomePage() {
   const scheduleEvents = await getUpcomingCalendarEvents();
+  const scheduleInitialDate = new Date().toISOString();
 
   return (
     <>
@@ -39,37 +39,22 @@ export default async function HomePage() {
 
       <section id="schedule" className="border-t border-[var(--utoss-border)]">
         <div className="mx-auto w-full max-w-6xl px-6 py-20 md:py-28">
-          <SectionHeading
-            index="02"
-            label="Schedule"
-          />
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <SectionHeading
+              index="02"
+              label="Schedule"
+            />
+            <p className="mt-5 max-w-3xl text-base leading-7 text-[var(--utoss-muted)] md:text-lg md:leading-8">
+              Pull up to any meetings of interest. We try to host both in-person
+              and online, check out the calendar for specifics.
+            </p>
+          </div>
 
           <div className="mt-12">
-            <ScheduleShowcase events={scheduleEvents} />
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="community"
-        className="border-t border-[var(--utoss-border)]"
-      >
-        <div className="mx-auto w-full max-w-6xl px-6 py-20 md:py-28">
-          <SectionHeading
-            index="03"
-            label="Community"
-          />
-
-          <div className="mt-14">
-            <div className="flex flex-wrap items-baseline justify-between gap-4">
-              <h3 className="u-heading-sm">Leadership</h3>
-              <span className="text-xs uppercase tracking-[0.18em] text-[var(--utoss-muted)]">
-                {leadership.length} profiles
-              </span>
-            </div>
-            <div className="mt-6">
-              <LeadershipShowcase leadership={leadership} />
-            </div>
+            <ScheduleShowcase
+              events={scheduleEvents}
+              initialDate={scheduleInitialDate}
+            />
           </div>
         </div>
       </section>
@@ -100,9 +85,9 @@ export default async function HomePage() {
                     <Image
                       src="/Discord-Symbol-Blurple.svg"
                       alt=""
-                      width={18}
-                      height={18}
-                      className="h-[18px] w-[18px] brightness-0 invert"
+                      width={24}
+                      height={24}
+                      className="h-6 w-6 brightness-0 invert"
                     />
                     Join now
                   </Link>

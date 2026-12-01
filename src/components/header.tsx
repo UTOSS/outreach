@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 const navLinks = [
   { href: "#projects", label: "Projects" },
   { href: "#schedule", label: "Schedule" },
-  { href: "#community", label: "Community" },
   { href: "#join", label: "Join" },
 ];
 
@@ -23,6 +22,11 @@ const socials = [
     href: "https://discord.gg/D6qvPnS6UE",
     label: "Discord",
     icon: "/Discord-Symbol-Blurple.svg",
+  },
+  {
+    href: "https://www.instagram.com/ut_oss",
+    label: "Instagram",
+    icon: "/Instagram.svg",
   },
 ];
 
@@ -216,9 +220,9 @@ export function Header() {
                 <Image
                   src={social.icon}
                   alt=""
-                  width={16}
-                  height={16}
-                  className="u-mark h-4 w-4"
+                  width={24}
+                  height={24}
+                  className="u-mark h-6 w-6"
                 />
               </Link>
             ))}
@@ -294,9 +298,6 @@ export function Header() {
                 </Link>
               ))}
             </div>
-            <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--utoss-muted)]">
-              U of T
-            </span>
           </div>
         </nav>
       </div>

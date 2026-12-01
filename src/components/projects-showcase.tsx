@@ -2,9 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { LanguagePill } from "@/components/language-pill";
 import { ProjectTabs } from "@/components/project-tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,9 +26,32 @@ const projectGithubUrls: Record<string, string> = {
   "risc-v": "https://github.com/UTOSS/risc-v",
   devboards: "https://github.com/UTOSS/Devboards_PCB_2026",
 };
+const RISC_V_README_URL = "https://raw.githubusercontent.com/UTOSS/risc-v/main/README.md";
 
 export function ProjectsShowcase() {
   const [selected, setSelected] = useState<Project | null>(null);
+  const [riscVReadme, setRiscVReadme] = useState<string | null>(null);
+  const [riscVReadmeFailed, setRiscVReadmeFailed] = useState(false);
+
+  useEffect(() => {
+    if (selected?.slug !== "risc-v" || riscVReadme !== null || riscVReadmeFailed) {
+      return;
+    }
+
+    const controller = new AbortController();
+    fetch(RISC_V_README_URL, { signal: controller.signal, cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`README request failed: ${response.status}`);
+        return response.text();
+      })
+      .then(setRiscVReadme)
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name === "AbortError") return;
+        setRiscVReadmeFailed(true);
+      });
+
+    return () => controller.abort();
+  }, [selected, riscVReadme, riscVReadmeFailed]);
 
   return (
     <>
@@ -46,21 +68,36 @@ export function ProjectsShowcase() {
             >
               <div
                 className={`relative flex aspect-[16/9] w-full flex-col justify-end overflow-hidden border-b border-[var(--utoss-border)] p-6 ${
-                  projectVisuals[project.slug] ?? "bg-[var(--utoss-surface-2)]"
+                  project.cardImageSrc
+                    ? "bg-black"
+                    : projectVisuals[project.slug] ?? "bg-[var(--utoss-surface-2)]"
                 }`}
               >
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.65),rgba(0,0,0,0.18))]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/15"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute -right-4 -top-4 h-32 w-32 rounded-full border border-white/15"
-                />
+                {project.cardImageSrc ? (
+                  <Image
+                    src={project.cardImageSrc}
+                    alt="RISC-V pipeline block diagram"
+                    fill
+                    unoptimized
+                    sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw"
+                    className="object-contain p-6 saturate-50 opacity-80 sm:p-8"
+                  />
+                ) : (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.65),rgba(0,0,0,0.18))]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/15"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute -right-4 -top-4 h-32 w-32 rounded-full border border-white/15"
+                    />
+                  </>
+                )}
                 <div className="relative">
                   <h3 className="text-3xl font-semibold tracking-[-0.04em] text-white md:text-4xl">
                     {project.name}
@@ -86,14 +123,14 @@ export function ProjectsShowcase() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`View ${project.name} on GitHub`}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full transition-opacity hover:opacity-70"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full transition-opacity hover:opacity-70"
                 >
                   <Image
                     src="/GitHub_Invertocat_White_Clearspace.svg"
                     alt=""
-                    width={20}
-                    height={20}
-                    className="u-mark h-5 w-5"
+                    width={24}
+                    height={24}
+                    className="u-mark h-6 w-6"
                   />
                 </Link>
               ) : <span />}
@@ -131,23 +168,12 @@ export function ProjectsShowcase() {
             ) : null}
 
             <div>
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="u-label">Project</span>
-                <Badge variant="accent">{selected.status}</Badge>
-              </div>
               <h2 className="mt-4 text-3xl font-semibold tracking-[-0.04em] md:text-4xl">
                 {selected.name}
               </h2>
               <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--utoss-muted)]">
                 {selected.description}
               </p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-[var(--utoss-muted)]">
-                <LanguagePill language={selected.language} />
-                <span>{selected.stars} stars</span>
-                <span>{selected.forks} forks</span>
-                <span>Updated {selected.lastUpdated}</span>
-                <span>{selected.difficulty}</span>
-              </div>
               <div className="mt-5 flex flex-wrap gap-2">
                 {getProjectTags(selected).map((tag) => (
                   <Badge key={tag}>{tag}</Badge>
@@ -155,16 +181,34 @@ export function ProjectsShowcase() {
               </div>
             </div>
 
-            <ProjectTabs project={selected} />
+            <ProjectTabs
+              project={selected}
+              readme={
+                selected.slug === "risc-v"
+                  ? riscVReadme ??
+                    (riscVReadmeFailed
+                      ? selected.readme
+                      : "Loading README from GitHub…")
+                  : selected.readme
+              }
+            />
 
             <div className="flex flex-wrap items-center gap-3">
               <Button asChild>
                 <Link
-                  href="https://github.com/UTOSS"
+                  href={projectGithubUrls[selected.slug] ?? "https://github.com/UTOSS"}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={`View ${selected.name} on GitHub`}
                 >
-                  View on GitHub
+                  <Image
+                    src="/GitHub_Invertocat_White_Clearspace.svg"
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="h-6 w-6 brightness-0 invert"
+                  />
+                  <span>View on GitHub</span>
                 </Link>
               </Button>
             </div>

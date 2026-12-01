@@ -1,94 +1,200 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import {
+  CALENDAR_MAX_MONTH,
+  CALENDAR_MIN_MONTH,
   CALENDAR_TIME_ZONE,
   CALENDAR_URL,
-  SCHEDULE_WINDOW_DAYS,
 } from "@/lib/calendar-config";
 import type { CalendarEvent } from "@/lib/calendar";
 
-const PREVIEW_COUNT = 8;
+const getZone = (event: CalendarEvent) => event.allDay ? "UTC" : CALENDAR_TIME_ZONE;
 
-const getZone = (event: CalendarEvent) =>
-  event.allDay ? "UTC" : CALENDAR_TIME_ZONE;
-
-const formatMonthDay = (event: CalendarEvent) => {
-  const date = new Date(event.start);
-  const month = new Intl.DateTimeFormat("en-CA", {
-    timeZone: getZone(event),
-    month: "short",
-  })
-    .format(date)
-    .toUpperCase();
-  const day = new Intl.DateTimeFormat("en-CA", {
-    timeZone: getZone(event),
-    day: "numeric",
-  }).format(date);
-
-  return { month, day };
-};
-
-const formatMonthGroup = (event: CalendarEvent) =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: getZone(event),
-    month: "long",
-    year: "numeric",
-  }).format(new Date(event.start));
-
-const formatWeekday = (event: CalendarEvent) =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: getZone(event),
-    weekday: "short",
-  }).format(new Date(event.start));
-
-const formatTime = (event: CalendarEvent, date: Date) =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: getZone(event),
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
-
-const formatDateKey = (event: CalendarEvent, date: Date) =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: getZone(event),
+const getDateKey = (date: Date, timeZone: string) => {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(date);
-
-const formatTimeRange = (event: CalendarEvent) => {
-  if (event.allDay) return "All day";
-
-  const start = new Date(event.start);
-  const end = new Date(event.end);
-  const sameDay = formatDateKey(event, start) === formatDateKey(event, end);
-  const range = `${formatTime(event, start)} – ${formatTime(event, end)}`;
-
-  if (sameDay) return range;
-
-  return `${formatTime(event, start)} – ${new Intl.DateTimeFormat("en-CA", {
-    timeZone: getZone(event),
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(end)}`;
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
 };
 
-const formatFullDate = (event: CalendarEvent) =>
+const dateFromKey = (key: string) => new Date(`${key}T12:00:00Z`);
+
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+const getMonthKey = (date: Date) =>
+  getDateKey(date, CALENDAR_TIME_ZONE).slice(0, 7);
+
+const addMonths = (monthKey: string, amount: number) => {
+  const date = dateFromKey(`${monthKey}-01`);
+  date.setUTCMonth(date.getUTCMonth() + amount);
+  return date.toISOString().slice(0, 7);
+};
+
+const getMonthCells = (monthKey: string) => {
+  const [year, month] = monthKey.split("-").map(Number);
+  const firstDay = dateFromKey(`${monthKey}-01`).getUTCDay();
+  const leadingCells = (firstDay + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const cellCount = Math.ceil((leadingCells + daysInMonth) / 7) * 7;
+
+  return Array.from({ length: cellCount }, (_, index) => {
+    const day = index - leadingCells + 1;
+    if (day < 1 || day > daysInMonth) return null;
+    return `${monthKey}-${String(day).padStart(2, "0")}`;
+  });
+};
+
+const formatMonth = (monthKey: string) =>
   new Intl.DateTimeFormat("en-CA", {
-    timeZone: getZone(event),
+    timeZone: "UTC",
+    month: "long",
+    year: "numeric",
+  }).format(dateFromKey(`${monthKey}-01`));
+
+const formatDayLabel = (day: string) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "UTC",
     weekday: "long",
     month: "long",
     day: "numeric",
     year: "numeric",
-  }).format(new Date(event.start));
+  }).format(dateFromKey(day));
+
+const formatTime = (date: Date, timeZone: string) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h12",
+  }).format(date);
+
+const getMinuteOfDay = (date: Date, timeZone: string) => {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return Number(values.hour) * 60 + Number(values.minute);
+};
+
+const getEventDateKeys = (event: CalendarEvent) => {
+  const timeZone = getZone(event);
+  return {
+    start: getDateKey(new Date(event.start), timeZone),
+    end: getDateKey(new Date(event.end), timeZone),
+  };
+};
+
+const eventOccursOnDay = (event: CalendarEvent, day: string) => {
+  const { start, end } = getEventDateKeys(event);
+  if (event.allDay) return day >= start && day < end;
+  if (day < start || day > end) return false;
+  if (day === end && day !== start) {
+    return getMinuteOfDay(new Date(event.end), CALENDAR_TIME_ZONE) > 0;
+  }
+  return true;
+};
+
+const isSpanningAllDayEvent = (event: CalendarEvent) => {
+  if (!event.allDay) return false;
+  const { start, end } = getEventDateKeys(event);
+  return (
+    (dateFromKey(end).getTime() - dateFromKey(start).getTime()) /
+      (24 * 60 * 60 * 1000) >
+    1
+  );
+};
+
+const getWeekEventSegments = (
+  events: CalendarEvent[],
+  week: (string | null)[],
+) => {
+  const segments = events.flatMap((event) => {
+    if (!isSpanningAllDayEvent(event)) return [];
+
+    const columns = week.flatMap((day, columnIndex) =>
+      day && eventOccursOnDay(event, day) ? [columnIndex] : [],
+    );
+    if (columns.length === 0) return [];
+
+    return [{
+      event,
+      startColumn: columns[0],
+      columnSpan: columns[columns.length - 1] - columns[0] + 1,
+    }];
+  });
+  const occupiedLanes: { start: number; end: number }[][] = [];
+
+  return segments.map((segment) => {
+    const endColumn = segment.startColumn + segment.columnSpan;
+    let laneIndex = occupiedLanes.findIndex((lane) =>
+      lane.every(
+        (range) =>
+          range.end <= segment.startColumn || range.start >= endColumn,
+      ),
+    );
+
+    if (laneIndex === -1) {
+      laneIndex = occupiedLanes.length;
+      occupiedLanes.push([]);
+    }
+
+    occupiedLanes[laneIndex].push({
+      start: segment.startColumn,
+      end: endColumn,
+    });
+
+    return { ...segment, laneIndex };
+  });
+};
+
+const getEventsForDay = (events: CalendarEvent[], day: string) =>
+  events
+    .filter((event) => eventOccursOnDay(event, day))
+    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+
+const formatTimeRange = (event: CalendarEvent) => {
+  if (event.allDay) return "All day";
+  const timeZone = getZone(event);
+  return `${formatTime(new Date(event.start), timeZone)}–${formatTime(
+    new Date(event.end),
+    timeZone,
+  )}`;
+};
+
+const formatFullDate = (event: CalendarEvent) => {
+  const timeZone = getZone(event);
+  const formatDate = (date: Date) => new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+  const start = new Date(event.start);
+
+  if (!event.allDay) return formatDate(start);
+
+  const end = new Date(event.end);
+  end.setUTCDate(end.getUTCDate() - 1);
+  if (getDateKey(start, timeZone) === getDateKey(end, timeZone)) {
+    return formatDate(start);
+  }
+
+  return `${formatDate(start)} – ${formatDate(end)}`;
+};
 
 const toGoogleDate = (event: CalendarEvent, date: Date) => {
   if (event.allDay) {
@@ -133,129 +239,204 @@ const renderDescription = (description: string) =>
     );
   });
 
-export function ScheduleShowcase({ events }: { events: CalendarEvent[] }) {
+export function ScheduleShowcase({
+  events,
+  initialDate,
+}: {
+  events: CalendarEvent[];
+  initialDate: string;
+}) {
   const [selected, setSelected] = useState<CalendarEvent | null>(null);
-  const [showAll, setShowAll] = useState(false);
-
-  const groups = useMemo(() => {
-    const ordered = [...events].sort(
-      (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime(),
-    );
-    const visible = showAll ? ordered : ordered.slice(0, PREVIEW_COUNT);
-    const grouped = new Map<string, CalendarEvent[]>();
-
-    for (const event of visible) {
-      const label = formatMonthGroup(event);
-      const current = grouped.get(label) ?? [];
-      current.push(event);
-      grouped.set(label, current);
-    }
-
-    return Array.from(grouped.entries());
-  }, [events, showAll]);
-
-  if (events.length === 0) {
-    return (
-      <div className="rounded-2xl border border-[var(--utoss-border)] bg-[var(--utoss-surface)] p-8 text-center">
-        <p className="text-sm text-[var(--utoss-muted)]">
-          No upcoming events in the next {SCHEDULE_WINDOW_DAYS} days.
-        </p>
-        <Button variant="outline" className="mt-5" asChild>
-          <Link href={CALENDAR_URL} target="_blank" rel="noopener noreferrer">
-            Check the Google Calendar
-          </Link>
-        </Button>
-      </div>
-    );
-  }
+  const [monthKey, setMonthKey] = useState(() =>
+    getMonthKey(new Date(initialDate)),
+  );
+  const cells = getMonthCells(monthKey);
+  const today = getDateKey(new Date(initialDate), CALENDAR_TIME_ZONE);
+  const canGoPrevious = monthKey > CALENDAR_MIN_MONTH;
+  const canGoNext = monthKey < CALENDAR_MAX_MONTH;
+  const weeks = Array.from({ length: cells.length / 7 }, (_, weekIndex) =>
+    cells.slice(weekIndex * 7, weekIndex * 7 + 7),
+  );
 
   return (
     <>
-      <div className="flex flex-col gap-4 border-b border-[var(--utoss-border)] pb-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="u-label">
-          Next {SCHEDULE_WINDOW_DAYS} days · All times Eastern
-        </p>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs text-[var(--utoss-muted)]">
-            Synced from Google Calendar
-          </span>
-          <Button variant="outline" size="sm" asChild>
-            <Link href={CALENDAR_URL} target="_blank" rel="noopener noreferrer">
-              Open calendar <span aria-hidden="true">↗</span>
-            </Link>
-          </Button>
+      <div className="flex flex-col gap-5 border-b border-[var(--utoss-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex-1">
+          <div className="flex items-center gap-3">
+            <div className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label="Previous month"
+                onClick={() => setMonthKey((current) => addMonths(current, -1))}
+                disabled={!canGoPrevious}
+              >
+                <span aria-hidden="true">←</span>
+              </Button>
+              <h3 className="min-w-0 whitespace-nowrap text-center text-sm font-semibold sm:text-lg">
+                {formatMonth(monthKey)}
+              </h3>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label="Next month"
+                onClick={() => setMonthKey((current) => addMonths(current, 1))}
+                disabled={!canGoNext}
+              >
+                <span aria-hidden="true">→</span>
+              </Button>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setMonthKey(getMonthKey(new Date()))}
+            >
+              Today
+            </Button>
+          </div>
         </div>
+        <Button variant="outline" size="sm" asChild>
+          <Link href={CALENDAR_URL} target="_blank" rel="noopener noreferrer">
+            Open calendar <span aria-hidden="true">↗</span>
+          </Link>
+        </Button>
       </div>
 
-      <div className="space-y-12 pt-10">
-        {groups.map(([month, monthEvents]) => (
-          <div key={month}>
-            <div className="flex items-baseline justify-between gap-4 border-b border-[var(--utoss-border)] pb-3">
-              <h3 className="text-xl font-semibold tracking-[-0.02em]">
-                {month}
-              </h3>
-              <span className="text-xs uppercase tracking-[0.16em] text-[var(--utoss-muted)]">
-                {monthEvents.length} events
-              </span>
+      <div className="u-scrollbar mt-6 overflow-x-auto rounded-lg border border-[var(--utoss-border)]">
+        <div className="min-w-[840px]">
+          <div role="grid" aria-label={`${formatMonth(monthKey)} calendar`}>
+            <div
+              role="row"
+              className="grid grid-cols-7 divide-x divide-[var(--utoss-border)] border-b border-[var(--utoss-border)] bg-[var(--utoss-surface-2)]"
+            >
+              {WEEKDAYS.map((weekday) => (
+                <div
+                  key={weekday}
+                  role="columnheader"
+                  className="px-3 py-3 text-xs font-medium uppercase text-[var(--utoss-muted)]"
+                >
+                  {weekday}
+                </div>
+              ))}
             </div>
-
-            <div className="divide-y divide-[var(--utoss-border)] border-b border-[var(--utoss-border)]">
-              {monthEvents.map((event) => {
-                const { month: shortMonth, day } = formatMonthDay(event);
+            <div role="rowgroup">
+              {weeks.map((week, weekIndex) => {
+                const segments = getWeekEventSegments(events, week);
+                const laneCount = segments.reduce(
+                  (count, segment) => Math.max(count, segment.laneIndex + 1),
+                  0,
+                );
 
                 return (
-                  <button
-                    key={event.id}
-                    type="button"
-                    onClick={() => setSelected(event)}
-                    className="group grid w-full grid-cols-[64px_minmax(0,1fr)] gap-4 py-6 text-left transition-colors hover:bg-[var(--utoss-surface-2)] sm:grid-cols-[72px_minmax(0,1fr)_28px] sm:items-start sm:gap-5 sm:px-4"
-                  >
-                    <div className="flex w-16 flex-col items-center justify-center rounded-xl border border-[var(--utoss-border)] bg-[var(--utoss-surface-2)] py-3">
-                      <span className="text-[10px] uppercase tracking-[0.18em] text-[var(--utoss-muted)]">
-                        {shortMonth}
-                      </span>
-                      <span className="mt-1 text-2xl font-semibold leading-none">
-                        {day}
-                      </span>
+                  <div key={weekIndex} className="border-b border-[var(--utoss-border)] last:border-b-0">
+                    <div role="row" className="grid grid-cols-7 divide-x divide-[var(--utoss-border)]">
+                      {week.map((day, dayIndex) => (
+                        <div
+                          key={day ?? `empty-${weekIndex}-${dayIndex}`}
+                          role="gridcell"
+                          aria-label={day ? formatDayLabel(day) : undefined}
+                          className="min-h-10 bg-[var(--utoss-bg)] px-2 py-1.5 md:px-3"
+                        >
+                          {day ? (
+                            <time
+                              dateTime={day}
+                              className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-sm font-medium ${day === today ? "bg-[var(--utoss-text)] text-[var(--utoss-bg)]" : "text-[var(--utoss-muted)]"}`}
+                            >
+                              {Number(day.slice(-2))}
+                            </time>
+                          ) : null}
+                        </div>
+                      ))}
                     </div>
 
-                    <div className="min-w-0">
-                      <h4 className="text-base font-semibold leading-6">
-                        {event.title}
-                      </h4>
-                      <p className="mt-2 text-xs text-[var(--utoss-muted)]">
-                        {formatWeekday(event)} · {formatTimeRange(event)}
-                        {event.location ? ` · ${event.location}` : ""}
-                      </p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {event.recurring ? (
-                          <Badge>Recurring</Badge>
-                        ) : null}
-                        {event.online ? <Badge>Online</Badge> : null}
+                    {segments.length > 0 ? (
+                      <div
+                        role="row"
+                        className="grid grid-cols-7 gap-y-1"
+                        style={{ gridTemplateRows: `repeat(${laneCount}, 1.5rem)` }}
+                      >
+                        {week.map((_, columnIndex) => (
+                          <div
+                            key={`divider-${weekIndex}-${columnIndex}`}
+                            aria-hidden="true"
+                            className={columnIndex < 6 ? "h-full border-r border-[var(--utoss-border)]" : "h-full"}
+                            style={{
+                              gridColumn: columnIndex + 1,
+                              gridRow: `1 / span ${laneCount}`,
+                            }}
+                          />
+                        ))}
+                        {segments.map(({ event, startColumn, columnSpan, laneIndex }) => (
+                          <div
+                            key={`${event.id}-${weekIndex}`}
+                            role="gridcell"
+                            aria-label={`${event.title}, ${formatFullDate(event)}`}
+                            aria-colindex={startColumn + 1}
+                            aria-colspan={columnSpan}
+                            className="min-w-0 px-1"
+                            style={{
+                              gridColumn: `${startColumn + 1} / span ${columnSpan}`,
+                              gridRow: laneIndex + 1,
+                            }}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setSelected(event)}
+                              aria-label={`${event.title}, ${formatFullDate(event)}`}
+                              className="h-6 w-full truncate rounded-sm border-l-2 border-[var(--utoss-border-strong)] bg-[var(--utoss-surface-2)] px-2 text-left text-[11px] font-medium leading-6 text-[var(--utoss-text)] hover:bg-[var(--utoss-border)]"
+                              style={{
+                                backgroundImage:
+                                  "repeating-linear-gradient(135deg, var(--utoss-border) 0px, var(--utoss-border) 1px, var(--utoss-surface-2) 1px, var(--utoss-surface-2) 6px)",
+                              }}
+                            >
+                              {event.title}
+                            </button>
+                          </div>
+                        ))}
                       </div>
-                    </div>
+                    ) : null}
 
-                    <span
-                      aria-hidden="true"
-                      className="hidden text-sm text-[var(--utoss-muted)] transition-transform duration-300 group-hover:translate-x-1 sm:block sm:pt-1"
-                    >
-                      →
-                    </span>
-                  </button>
+                    <div role="row" className="grid grid-cols-7 divide-x divide-[var(--utoss-border)]">
+                      {week.map((day, dayIndex) => {
+                        const dayEvents = day
+                          ? getEventsForDay(events, day).filter(
+                              (event) => !isSpanningAllDayEvent(event),
+                            )
+                          : [];
+
+                        return (
+                          <div
+                            key={day ?? `events-${weekIndex}-${dayIndex}`}
+                            role="gridcell"
+                            className="min-h-20 bg-[var(--utoss-bg)] p-1.5 md:p-2"
+                          >
+                            {dayEvents.map((event) => (
+                              <button
+                                key={event.id}
+                                type="button"
+                                onClick={() => setSelected(event)}
+                                aria-label={`${event.title}, ${formatTimeRange(event)}`}
+                                className="mb-1 w-full rounded-sm border-l-2 border-[var(--utoss-border-strong)] bg-[var(--utoss-surface-2)] px-1.5 py-1 text-left transition-colors hover:bg-[var(--utoss-border)] sm:px-2"
+                              >
+                                <span className="block text-[10px] leading-4 text-[var(--utoss-muted)]">
+                                  {formatTimeRange(event)}
+                                </span>
+                                <span className="line-clamp-2 block break-words text-[11px] font-medium leading-4 text-[var(--utoss-text)]">
+                                  {event.title}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 );
               })}
             </div>
           </div>
-        ))}
-      </div>
-
-      {events.length > PREVIEW_COUNT ? (
-        <div className="flex justify-center pt-8">
-          <Button variant="outline" onClick={() => setShowAll((value) => !value)}>
-            {showAll ? "Show fewer events" : `Show all ${events.length} events`}
-          </Button>
         </div>
-      ) : null}
+      </div>
 
       <Modal
         open={selected !== null}

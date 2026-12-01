@@ -19,6 +19,7 @@ export type Project = {
   updatedAt: string;
   readme: string;
   imageSrc?: string;
+  cardImageSrc?: string;
   techStack: string[];
 };
 
@@ -163,6 +164,8 @@ export const projects: Project[] = [
     id: "risc-v",
     slug: "risc-v",
     name: "risc-v",
+    cardImageSrc:
+      "https://raw.githubusercontent.com/UTOSS/risc-v/main/docs/diagrams/block/top.svg",
     description:
       "We are building a RISC-V core with open source tools, targeting both ASIC and FPGA platforms.",
     tags: [

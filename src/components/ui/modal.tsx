@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
@@ -99,7 +100,16 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
         )}
       >
         <div className="mb-6 flex items-center justify-between gap-4">
-          <span className="u-label">UTOSS</span>
+          <span className="flex items-center gap-2">
+            <Image
+              src="/logo.svg"
+              alt=""
+              width={24}
+              height={24}
+              className="u-mark h-6 w-6"
+            />
+            <span className="u-label">UTOSS</span>
+          </span>
           <button
             type="button"
             onClick={onClose}
