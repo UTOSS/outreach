@@ -5,11 +5,16 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { LanguagePill } from "@/components/language-pill";
+import { ProjectContributors } from "@/components/project-contributors";
 import { ProjectTabs } from "@/components/project-tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
-import { projects, type Project } from "@/lib/mock";
+import {
+  curatedContributors,
+  usesGitHubContributors,
+} from "@/lib/project-contributors";
+import type { Project } from "@/lib/projects";
 
 const projectVisuals: Record<string, string> = {
   "risc-v-cpu":
@@ -23,8 +28,40 @@ const projectVisuals: Record<string, string> = {
 const getProjectTags = (project: Project) =>
   Array.from(new Set([...project.tags, ...project.techStack]));
 
-export function ProjectsShowcase() {
+function LanguageList({
+  languages,
+  inverted = false,
+}: {
+  languages: string[];
+  inverted?: boolean;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      {languages.map((language) => (
+        <LanguagePill key={language} language={language} inverted={inverted} />
+      ))}
+    </div>
+  );
+}
+
+export function ProjectsShowcase({ projects }: { projects: Project[] }) {
   const [selected, setSelected] = useState<Project | null>(null);
+  const [contributorsOpen, setContributorsOpen] = useState(false);
+
+  const curated = selected ? curatedContributors(selected.contributors) : [];
+  const contributorsFromGitHub = selected
+    ? usesGitHubContributors(selected.contributors)
+    : false;
+
+  const openProject = (project: Project) => {
+    setContributorsOpen(false);
+    setSelected(project);
+  };
+
+  const closeProject = () => {
+    if (contributorsOpen) return;
+    setSelected(null);
+  };
 
   return (
     <>
@@ -33,7 +70,7 @@ export function ProjectsShowcase() {
           <button
             key={project.id}
             type="button"
-            onClick={() => setSelected(project)}
+            onClick={() => openProject(project)}
             className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--utoss-border)] bg-[var(--utoss-surface)] text-left transition-colors hover:border-[var(--utoss-border-strong)]"
           >
             <div
@@ -66,7 +103,7 @@ export function ProjectsShowcase() {
                   {project.name}
                 </h3>
                 <div className="mt-3">
-                  <LanguagePill language={project.language} inverted />
+                  <LanguageList languages={project.languages} inverted />
                 </div>
               </div>
             </div>
@@ -94,7 +131,7 @@ export function ProjectsShowcase() {
 
       <Modal
         open={selected !== null}
-        onClose={() => setSelected(null)}
+        onClose={closeProject}
         title={selected ? `${selected.name} details` : "Project details"}
         className="max-w-5xl"
       >
@@ -125,7 +162,7 @@ export function ProjectsShowcase() {
                 {selected.description}
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-[var(--utoss-muted)]">
-                <LanguagePill language={selected.language} />
+                <LanguageList languages={selected.languages} />
                 <span>{selected.stars} stars</span>
                 <span>{selected.forks} forks</span>
                 <span>Updated {selected.lastUpdated}</span>
@@ -136,14 +173,65 @@ export function ProjectsShowcase() {
                   <Badge key={tag}>{tag}</Badge>
                 ))}
               </div>
+              {selected.leads.length > 0 ? (
+                <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-[var(--utoss-border)] pt-5">
+                  <span className="u-label">
+                    {selected.leads.length === 1 ? "Lead" : "Leads"}
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {selected.leads.map((lead) => (
+                      <Badge
+                        key={lead}
+                        variant="accent"
+                        className="normal-case tracking-normal"
+                      >
+                        {lead}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             <ProjectTabs project={selected} />
 
+            {contributorsFromGitHub ? (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--utoss-border)] bg-[var(--utoss-surface)] p-5">
+                <div>
+                  <p className="text-sm font-medium">Contributors</p>
+                  <p className="mt-1 text-xs leading-5 text-[var(--utoss-muted)]">
+                    Loaded live from GitHub, only when you open the list.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setContributorsOpen(true)}
+                >
+                  View contributors <span aria-hidden="true">→</span>
+                </Button>
+              </div>
+            ) : curated.length > 0 ? (
+              <div>
+                <span className="u-label">Contributors</span>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {curated.map((name) => (
+                    <Badge
+                      key={name}
+                      className="normal-case tracking-normal"
+                    >
+                      {name}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
             <div className="flex flex-wrap items-center gap-3">
               <Button asChild>
                 <Link
-                  href="https://github.com/UTOSS"
+                  href={`https://github.com/${selected.repo ?? "UTOSS"}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -154,6 +242,14 @@ export function ProjectsShowcase() {
           </div>
         ) : null}
       </Modal>
+
+      <ProjectContributors
+        open={contributorsOpen}
+        onClose={() => setContributorsOpen(false)}
+        slug={selected?.slug ?? ""}
+        projectName={selected?.name ?? ""}
+        repo={selected?.repo}
+      />
     </>
   );
 }

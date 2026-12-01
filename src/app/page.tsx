@@ -9,11 +9,15 @@ import { SectionHeading } from "@/components/section-heading";
 import { Button } from "@/components/ui/button";
 import { getUpcomingCalendarEvents } from "@/lib/calendar";
 import { leadership } from "@/lib/leadership";
+import { getProjects } from "@/lib/projects";
 
 export const revalidate = 3600;
 
 export default async function HomePage() {
-  const scheduleEvents = await getUpcomingCalendarEvents();
+  const [scheduleEvents, projects] = await Promise.all([
+    getUpcomingCalendarEvents(),
+    getProjects(),
+  ]);
 
   return (
     <>
@@ -65,7 +69,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-14">
-            <ProjectsShowcase />
+            <ProjectsShowcase projects={projects} />
           </div>
         </div>
       </section>
