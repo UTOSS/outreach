@@ -1,0 +1,123 @@
+# UTOSS Outreach
+
+The public website for the **University of Toronto Open Source Students (UTOSS)**, maintained by the Outreach team.
+
+The site is a single-page Next.js application with a fixed section header, a black-to-white scroll transition, project and leadership modals, and a schedule generated from the UTOSS Google Calendar.
+
+## Stack
+
+- [Next.js 16](https://nextjs.org/) App Router
+- React 19 and TypeScript
+- Tailwind CSS 4
+- Radix UI primitives
+- `react-markdown` for blog content
+- `ical.js` for Google Calendar sync
+
+## Getting started
+
+> Commands run from `src/`, which is the Next.js app root.
+
+```bash
+cd src
+bun install
+bun dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+`npm` also works:
+
+```bash
+cd src
+npm install
+npm run dev
+```
+
+Node.js 20+ or Bun is recommended.
+
+## Scripts
+
+Run these from `src/`:
+
+| Command | Description |
+| --- | --- |
+| `bun dev` | Start the development server |
+| `bun run build` | Create a production build |
+| `bun run start` | Serve the production build |
+| `bun run lint` | Run ESLint |
+
+With npm, use `npm run dev`, `npm run build`, `npm run start`, and `npm run lint`.
+
+## Project structure
+
+```text
+.
+├── CONTRIBUTING.md
+├── LICENSE
+├── README.md
+└── src
+    ├── app                 # App Router entry, layout, global styles
+    ├── components          # Page sections, modals, and UI primitives
+    ├── content/blog        # Markdown blog posts
+    ├── lib                 # Content, leadership, blog, and calendar data
+    └── public              # Logos and static images
+```
+
+Only `/` is a page route. Legacy paths such as `/projects`, `/leadership`,
+`/events`, and `/contact` redirect to the matching section in
+`src/next.config.ts`.
+
+## Updating content
+
+### Projects and shared content
+
+Project data lives in `src/lib/mock.ts`. Project cards and the project modal read
+from this file.
+
+### Leadership
+
+Leadership profiles live in `src/lib/leadership.ts`.
+
+### Schedule
+
+The Schedule section is generated from the public UTOSS Google Calendar ICS feed,
+not embedded as an iframe.
+
+- Calendar ID, feed URL, and timezone: `src/lib/calendar-config.ts`
+- Sync, recurrence expansion, and event normalization: `src/lib/calendar.ts`
+- Rendered schedule: `src/components/schedule-showcase.tsx`
+
+The feed is expanded for the next 90 days and the page revalidates hourly, so
+calendar changes appear without a redeploy. The calendar must remain publicly
+readable for the feed to load.
+
+### Blog
+
+Blog posts are markdown files in `src/content/blog/` with frontmatter for
+`title`, `date`, `author`, `tags`, and `summary`.
+
+The blog UI and markdown loader are implemented, but the section is currently
+hidden in `src/app/page.tsx` until the team is ready to publish posts. To enable
+it, render `<BlogShowcase posts={getBlogPosts()} />` in a section and add the
+desired navigation entry.
+
+## Deployment
+
+The project deploys cleanly to Vercel:
+
+1. Import the repository in Vercel.
+2. Set the project root directory to `src`.
+3. Use the detected Next.js build settings.
+
+If you prefer Bun on Vercel, follow the
+[Bun Vercel guide](https://bun.com/docs/guides/deployment/vercel) and set the
+Next.js scripts to run with `bun --bun next ...`.
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the branch workflow, local checks,
+and pull request guidance.
+
+## License
+
+Released under the [Apache License 2.0](./LICENSE).
