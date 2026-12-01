@@ -20,7 +20,8 @@ scroll, following the UTOSS community site aesthetic.
 - `app/page.tsx` composes the landing page sections: About, Projects, Community, Schedule, Join
 - `app/layout.tsx` defines the fixed header, footer, fonts, and metadata
 - `components/` contains section components and shared UI primitives
-- `lib/mock.ts` centralizes project and contributor stat data
+- `lib/projects.ts` loads projects from markdown files in `content/projects/`
+- `app/api/projects/[slug]/contributors` serves the on-demand GitHub contributor list
 - `lib/leadership.ts` contains leadership profiles
 - `lib/blog.ts` loads blog posts from markdown files in `content/blog/`
 - `lib/calendar.ts` syncs and expands the public Google Calendar feed for the schedule
@@ -35,5 +36,5 @@ section in `next.config.ts`.
 
 ## Notes
 
-- The schedule is synced from the public UTOSS Google Calendar ICS feed at build/revalidation time; other content is static/mock data
+- The schedule is synced from the public UTOSS Google Calendar ICS feed at build/revalidation time; project content and stats are synced from GitHub for projects with a `repo` field
 - Built with Next.js App Router, TypeScript, Tailwind CSS, and Radix UI primitives
