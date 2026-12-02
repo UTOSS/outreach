@@ -84,7 +84,7 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
                       fill
                       unoptimized
                       sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw"
-                      className="object-contain p-6 saturate-50 opacity-80 sm:p-8"
+                      className="object-contain p-6 sm:p-8"
                     />
                   ) : (
                     <>
