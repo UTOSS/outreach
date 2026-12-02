@@ -11,11 +11,11 @@ import { getProjects } from "@/lib/projects";
 export const revalidate = 300;
 
 export default async function HomePage() {
+  const scheduleInitialDate = new Date().toISOString();
   const [scheduleEvents, projects] = await Promise.all([
-    getUpcomingCalendarEvents(),
+    getUpcomingCalendarEvents(new Date(scheduleInitialDate)),
     getProjects(),
   ]);
-  const scheduleInitialDate = new Date().toISOString();
 
   return (
     <>

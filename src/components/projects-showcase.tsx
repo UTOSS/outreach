@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
-import { ProjectContributors } from "@/components/project-contributors";
+import { ProjectContributorAvatars } from "@/components/project-contributors";
 import { ProjectTabs } from "@/components/project-tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,18 +20,41 @@ const projectVisuals: Record<string, string> = {
     "bg-[radial-gradient(circle_at_top_left,rgba(88,166,255,0.6),transparent_48%),linear-gradient(135deg,#0f172a,#111827_52%,#1e3a8a)]",
   firefox:
     "bg-[radial-gradient(circle_at_top,rgba(249,115,22,0.58),transparent_44%),linear-gradient(135deg,#1f2937,#0f172a_52%,#7c2d12)]",
-  "fpga-devboard":
+  devboards:
     "bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.55),transparent_46%),linear-gradient(135deg,#111827,#0b1220_52%,#134e4a)]",
+  STARfox:
+    "bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.45),transparent_48%),linear-gradient(135deg,#172033,#111827_52%,#164e63)]",
 };
 
-const projectCardImages: Record<string, string> = {
-  "risc-v-cpu":
-    "https://raw.githubusercontent.com/UTOSS/risc-v/main/docs/diagrams/block/top.svg",
+const projectCardImages: Record<
+  string,
+  { src: string; alt: string; kind: "diagram" | "ascii" }
+> = {
+  "risc-v-cpu": {
+    src: "https://raw.githubusercontent.com/UTOSS/risc-v/main/docs/diagrams/block/top.svg",
+    alt: "RISC-V pipeline block diagram",
+    kind: "diagram",
+  },
+  firefox: {
+    src: "/firefox-ascii.svg",
+    alt: "ASCII art background for Firefox",
+    kind: "ascii",
+  },
+  devboards: {
+    src: "/devboards-ascii.svg",
+    alt: "ASCII art background for devboards",
+    kind: "ascii",
+  },
+  STARfox: {
+    src: "/starfox-ascii.svg",
+    alt: "ASCII art background for STARfox",
+    kind: "ascii",
+  },
 };
 
 const projectGithubUrls: Record<string, string> = {
   "risc-v-cpu": "https://github.com/UTOSS/risc-v",
-  "fpga-devboard": "https://github.com/UTOSS/Devboards_PCB_2026",
+  devboards: "https://github.com/UTOSS/Devboards_PCB_2026",
 };
 
 const getProjectTags = (project: Project) =>
@@ -39,28 +62,22 @@ const getProjectTags = (project: Project) =>
 
 export function ProjectsShowcase({ projects }: { projects: Project[] }) {
   const [selected, setSelected] = useState<Project | null>(null);
-  const [contributorsOpen, setContributorsOpen] = useState(false);
 
   const curated = selected ? curatedContributors(selected.contributors) : [];
   const contributorsFromGitHub = selected
     ? usesGitHubContributors(selected.contributors)
     : false;
 
-  const openProject = (project: Project) => {
-    setContributorsOpen(false);
-    setSelected(project);
-  };
-
-  const closeProject = () => {
-    if (contributorsOpen) return;
-    setSelected(null);
-  };
+  const openProject = (project: Project) => setSelected(project);
 
   return (
     <>
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((project) => {
           const cardImage = projectCardImages[project.slug];
+          const cardBackground = cardImage?.kind === "diagram"
+            ? "bg-black"
+            : projectVisuals[project.slug] ?? "bg-[var(--utoss-surface-2)]";
 
           return (
             <article
@@ -73,21 +90,22 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
                 className="flex flex-1 flex-col text-left"
               >
                 <div
-                  className={`relative flex aspect-[16/9] w-full flex-col justify-end overflow-hidden border-b border-[var(--utoss-border)] p-6 ${
-                    cardImage
-                      ? "bg-black"
-                      : projectVisuals[project.slug] ??
-                        "bg-[var(--utoss-surface-2)]"
-                  }`}
+                  className={`relative flex aspect-[16/9] w-full flex-col justify-end overflow-hidden border-b border-[var(--utoss-border)] p-6 ${cardBackground}`}
                 >
-                  {cardImage ? (
+                  {cardImage?.kind === "diagram" ? (
                     <Image
-                      src={cardImage}
-                      alt="RISC-V pipeline block diagram"
+                      src={cardImage.src}
+                      alt={cardImage.alt}
                       fill
                       unoptimized
                       sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw"
                       className="object-contain p-6 saturate-50 opacity-80 sm:p-8"
+                    />
+                  ) : cardImage?.kind === "ascii" ? (
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-cover bg-center opacity-80 mix-blend-screen"
+                      style={{ backgroundImage: `url("${cardImage.src}")` }}
                     />
                   ) : (
                     <>
@@ -162,7 +180,7 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
 
       <Modal
         open={selected !== null}
-        onClose={closeProject}
+        onClose={() => setSelected(null)}
         title={selected ? `${selected.name} details` : "Project details"}
         className="max-w-5xl"
       >
@@ -216,22 +234,11 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
             <ProjectTabs project={selected} />
 
             {contributorsFromGitHub ? (
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--utoss-border)] bg-[var(--utoss-surface)] p-5">
-                <div>
-                  <p className="text-sm font-medium">Contributors</p>
-                  <p className="mt-1 text-xs leading-5 text-[var(--utoss-muted)]">
-                    Loaded live from GitHub, only when you open the list.
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setContributorsOpen(true)}
-                >
-                  View contributors <span aria-hidden="true">→</span>
-                </Button>
-              </div>
+              <ProjectContributorAvatars
+                key={selected.slug}
+                slug={selected.slug}
+                projectName={selected.name}
+              />
             ) : curated.length > 0 ? (
               <div>
                 <span className="u-label">Contributors</span>
@@ -270,14 +277,6 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
           </div>
         ) : null}
       </Modal>
-
-      <ProjectContributors
-        open={contributorsOpen}
-        onClose={() => setContributorsOpen(false)}
-        slug={selected?.slug ?? ""}
-        projectName={selected?.name ?? ""}
-        repo={selected?.repo}
-      />
     </>
   );
 }

@@ -2,9 +2,8 @@ import ICAL from "ical.js";
 
 import {
   CALENDAR_ICS_URL,
-  CALENDAR_RANGE_END,
-  CALENDAR_RANGE_START,
   CALENDAR_REVALIDATE_SECONDS,
+  getCalendarDateRange,
 } from "@/lib/calendar-config";
 
 export type CalendarEvent = {
@@ -34,11 +33,12 @@ const MANUAL_CALENDAR_EVENTS: CalendarEvent[] = [
   },
 ];
 
-const getManualCalendarEvents = () => {
+const getManualCalendarEvents = (now: Date) => {
+  const { start: rangeStart, end: rangeEnd } = getCalendarDateRange(now);
+
   return MANUAL_CALENDAR_EVENTS.filter(
     (event) =>
-      new Date(event.end) >= new Date(CALENDAR_RANGE_START) &&
-      new Date(event.start) < new Date(CALENDAR_RANGE_END),
+      new Date(event.end) >= rangeStart && new Date(event.start) < rangeEnd,
   );
 };
 
@@ -96,13 +96,10 @@ const getExdates = (component: ICAL.Component) => {
   return exdates;
 };
 
-export function parseCalendarEvents(
-  source: string,
-  windowStart = new Date(CALENDAR_RANGE_START),
-  windowEnd = new Date(CALENDAR_RANGE_END),
-) {
+export function parseCalendarEvents(source: string, now = new Date()) {
   const component = new ICAL.Component(ICAL.parse(source));
   const vevents = component.getAllSubcomponents("vevent");
+  const { start: windowStart, end: windowEnd } = getCalendarDateRange(now);
 
   const baseEvents: { event: ICAL.Event; exdates: Set<number> }[] = [];
   const overrides: ICAL.Event[] = [];
@@ -181,7 +178,9 @@ export function parseCalendarEvents(
     )
 }
 
-export async function getUpcomingCalendarEvents(): Promise<CalendarEvent[]> {
+export async function getUpcomingCalendarEvents(
+  now = new Date(),
+): Promise<CalendarEvent[]> {
   try {
     const response = await fetch(CALENDAR_ICS_URL, {
       headers: {
@@ -195,13 +194,13 @@ export async function getUpcomingCalendarEvents(): Promise<CalendarEvent[]> {
     }
 
     return [
-      ...parseCalendarEvents(await response.text()),
-      ...getManualCalendarEvents(),
+      ...parseCalendarEvents(await response.text(), now),
+      ...getManualCalendarEvents(now),
     ].sort(
       (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime(),
     );
   } catch (error) {
     console.error("Unable to load the UTOSS Google Calendar feed", error);
-    return getManualCalendarEvents();
+    return getManualCalendarEvents(now);
   }
 }

@@ -1,5 +1,6 @@
 ---
 name: STARfox
+order: 4
 description: Contributing to the automation of smoke tests for Firefox.
 tags: Software, Testing, External
 languages: Python, HTML

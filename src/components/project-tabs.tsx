@@ -1,9 +1,10 @@
-"use client";
+﻿"use client";
 
 import { isValidElement, useEffect, useId, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import type { Components } from "react-markdown";
 import mermaid from "mermaid";
+import remarkGfm from "remark-gfm";
 
 import { Card } from "@/components/ui/card";
 import type { Project } from "@/lib/projects";
@@ -162,19 +163,27 @@ const createMarkdownComponents = (repo?: string): Components => ({
     );
   },
   table: ({ children }) => (
-    <div className="u-scrollbar overflow-x-auto">
-      <table className="w-full border-collapse text-left text-sm">
+    <div className="u-scrollbar my-5 max-w-full overflow-x-auto rounded-lg border border-[var(--utoss-border)]">
+      <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
         {children}
       </table>
     </div>
   ),
-  th: ({ children }) => (
-    <th className="border-b border-[var(--utoss-border-strong)] px-3 py-2 text-xs font-semibold uppercase">
+  th: ({ children, style, ...props }) => (
+    <th
+      className="border-b border-[var(--utoss-border-strong)] bg-[var(--utoss-surface-2)] px-3 py-2 text-left text-xs font-semibold uppercase"
+      style={style}
+      {...props}
+    >
       {children}
     </th>
   ),
-  td: ({ children }) => (
-    <td className="border-b border-[var(--utoss-border)] px-3 py-2 text-sm text-[var(--utoss-muted)]">
+  td: ({ children, style, ...props }) => (
+    <td
+      className="border-b border-[var(--utoss-border)] px-3 py-2 align-top text-sm text-[var(--utoss-muted)]"
+      style={style}
+      {...props}
+    >
       {children}
     </td>
   ),
@@ -207,7 +216,10 @@ export function ProjectTabs({ project }: { project: Project }) {
           </div>
         ) : (
           <div className="space-y-4">
-            <ReactMarkdown components={markdownComponents}>
+            <ReactMarkdown
+              components={markdownComponents}
+              remarkPlugins={[remarkGfm]}
+            >
               {project.readme}
             </ReactMarkdown>
           </div>

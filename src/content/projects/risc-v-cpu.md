@@ -1,12 +1,13 @@
 ---
 name: risc-v
+order: 1
 description: We are building a RISC-V core with open source tools, targeting both ASIC and FPGA platforms.
 tags: hardware, computer architecture, systemverilog, hdl, fpga, asic, openroad, DV, physical design, CI
 languages: SystemVerilog
 status: Active
 difficulty: Intermediate
 repo: UTOSS/risc-v
-leads: Joonseo Park, Boris Potapov
+leads: Russell, Dazhou
 contributors: '*'
 techStack:
 ---

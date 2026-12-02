@@ -7,10 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import {
-  CALENDAR_MAX_MONTH,
-  CALENDAR_MIN_MONTH,
   CALENDAR_TIME_ZONE,
   CALENDAR_URL,
+  getCalendarMonthRange,
 } from "@/lib/calendar-config";
 import type { CalendarEvent } from "@/lib/calendar";
 
@@ -252,8 +251,9 @@ export function ScheduleShowcase({
   );
   const cells = getMonthCells(monthKey);
   const today = getDateKey(new Date(initialDate), CALENDAR_TIME_ZONE);
-  const canGoPrevious = monthKey > CALENDAR_MIN_MONTH;
-  const canGoNext = monthKey < CALENDAR_MAX_MONTH;
+  const { minMonth, maxMonth } = getCalendarMonthRange(new Date(initialDate));
+  const canGoPrevious = monthKey > minMonth;
+  const canGoNext = monthKey < maxMonth;
   const weeks = Array.from({ length: cells.length / 7 }, (_, weekIndex) =>
     cells.slice(weekIndex * 7, weekIndex * 7 + 7),
   );
@@ -262,18 +262,19 @@ export function ScheduleShowcase({
     <>
       <div className="flex flex-col gap-5 border-b border-[var(--utoss-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex-1">
-          <div className="flex items-center gap-3">
-            <div className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="grid shrink-0 grid-cols-[2.5rem_9rem_2.5rem] items-center gap-2 sm:grid-cols-[2.5rem_16rem_2.5rem] sm:gap-3">
               <Button
                 variant="outline"
                 size="sm"
                 aria-label="Previous month"
                 onClick={() => setMonthKey((current) => addMonths(current, -1))}
                 disabled={!canGoPrevious}
+                className="w-10 px-0"
               >
                 <span aria-hidden="true">←</span>
               </Button>
-              <h3 className="min-w-0 whitespace-nowrap text-center text-sm font-semibold sm:text-lg">
+              <h3 className="w-full whitespace-nowrap text-center text-sm font-semibold sm:text-lg">
                 {formatMonth(monthKey)}
               </h3>
               <Button
@@ -282,6 +283,7 @@ export function ScheduleShowcase({
                 aria-label="Next month"
                 onClick={() => setMonthKey((current) => addMonths(current, 1))}
                 disabled={!canGoNext}
+                className="w-10 px-0"
               >
                 <span aria-hidden="true">→</span>
               </Button>

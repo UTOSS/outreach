@@ -1,17 +1,18 @@
 ---
-name: fpga-devboard
+name: devboards
+order: 3
 description: Open FPGA development board initiative covering schematic design, component selection, PCB layout, and public hardware documentation.
 tags: Hardware, PCB, Open Source
 languages: C++
 status: Active
 difficulty: Intermediate
 repo: UTOSS/UTOSS_devboard_rtl_2026
-leads: Julian Poon, Yuxuan Seah
+leads: Robert, Nishi
 contributors: Julian Poon, Abhishek Nimalan, Apurva Agrawal, Janice (Nahyun) Ahn, Yuxuan
 techStack: KiCad, PCB Design, FPGA, Hardware Bring-up
 ---
 
-# FPGA Development Board
+# Devboards
 
 This hardware track is designing an open FPGA development board that other students and teams can learn from, replicate, and eventually use for RTL prototyping.
 
@@ -38,7 +39,7 @@ The team uses KiCad and plans to publish research notes, schematics, and board d
 
 ## Join the team
 
-Join the FPGA devboard team if you want practical experience in open hardware, from component selection and schematic capture to PCB layout and board bring-up. Beginners are welcome — the team documents as it goes so new members can pick up the work.
+Join the devboards team if you want practical experience in open hardware, from component selection and schematic capture to PCB layout and board bring-up. Beginners are welcome — the team documents as it goes so new members can pick up the work.
 <!-- contributing -->
 ## Contributing
 
