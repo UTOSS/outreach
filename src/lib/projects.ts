@@ -34,7 +34,8 @@ export type Project = {
   contributing: string;
   /** Where the Contributing tab content came from. */
   contributingSource: "github" | "local" | "fallback" | "missing";
-  imageSrc?: string;
+  imageSrcs: string[];
+  cardImageSrcs: string[];
   techStack: string[];
   /** Optional "owner/name" GitHub repo used to refresh content and stats. */
   repo?: string;
@@ -61,15 +62,29 @@ const parseFrontmatter = (source: string) => {
   }
 
   const data: Frontmatter = {};
+  let activeImageListKey: "image" | "cardImage" | null = null;
 
   for (const line of match[1].split("\n")) {
+    const listItem = /^\s+-\s+(.+)$/.exec(line);
+    if (listItem && activeImageListKey) {
+      const item = stripQuotes(listItem[1]);
+      data[activeImageListKey] = [data[activeImageListKey], item]
+        .filter(Boolean)
+        .join(", ");
+      continue;
+    }
+
     const separator = line.indexOf(":");
     if (separator === -1) continue;
 
     const key = line.slice(0, separator).trim();
     const value = stripQuotes(line.slice(separator + 1));
 
-    if (key) data[key] = value;
+    if (key) {
+      data[key] = value;
+      activeImageListKey =
+        (key === "image" || key === "cardImage") && !value ? key : null;
+    }
   }
 
   return { data, content: match[2].trim() };
@@ -80,6 +95,16 @@ const splitList = (value: string | undefined) =>
     ? value
         .split(",")
         .map((item) => item.trim())
+        .filter(Boolean)
+    : [];
+
+const splitImages = (value: string | undefined) =>
+  value
+    ? value
+        .replace(/^\[/, "")
+        .replace(/\]$/, "")
+        .split(",")
+        .map(stripQuotes)
         .filter(Boolean)
     : [];
 
@@ -292,7 +317,8 @@ const readProject = (file: string): { project: Project; order: number } => {
       readmeSource: "local",
       contributing: localContributing,
       contributingSource: localContributing ? "local" : "fallback",
-      imageSrc: data.image,
+      imageSrcs: splitImages(data.image),
+      cardImageSrcs: splitImages(data.cardImage),
       techStack: splitList(data.techStack),
       repo: data.repo,
     },

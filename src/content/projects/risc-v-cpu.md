@@ -9,6 +9,7 @@ difficulty: Intermediate
 repo: UTOSS/risc-v
 leads: Russell, Dazhou
 contributors: '*'
+cardImage: https://raw.githubusercontent.com/UTOSS/risc-v/main/docs/diagrams/block/top.svg
 techStack:
 ---
 

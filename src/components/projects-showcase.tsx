@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
 import { ProjectContributorAvatars } from "@/components/project-contributors";
 import { ProjectTabs } from "@/components/project-tabs";
@@ -26,32 +26,6 @@ const projectVisuals: Record<string, string> = {
     "bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.45),transparent_48%),linear-gradient(135deg,#172033,#111827_52%,#164e63)]",
 };
 
-const projectCardImages: Record<
-  string,
-  { src: string; alt: string; kind: "diagram" | "ascii" }
-> = {
-  "risc-v-cpu": {
-    src: "https://raw.githubusercontent.com/UTOSS/risc-v/main/docs/diagrams/block/top.svg",
-    alt: "RISC-V pipeline block diagram",
-    kind: "diagram",
-  },
-  firefox: {
-    src: "/firefox-ascii.svg",
-    alt: "ASCII art background for Firefox",
-    kind: "ascii",
-  },
-  devboards: {
-    src: "/devboards-ascii.svg",
-    alt: "ASCII art background for devboards",
-    kind: "ascii",
-  },
-  STARfox: {
-    src: "/starfox-ascii.svg",
-    alt: "ASCII art background for STARfox",
-    kind: "ascii",
-  },
-};
-
 const projectGithubUrls: Record<string, string> = {
   "risc-v-cpu": "https://github.com/UTOSS/risc-v",
   devboards: "https://github.com/UTOSS/Devboards_PCB_2026",
@@ -60,8 +34,33 @@ const projectGithubUrls: Record<string, string> = {
 const getProjectTags = (project: Project) =>
   Array.from(new Set([...project.tags, ...project.techStack]));
 
+const pickRandomImage = (images: string[]) =>
+  images.length ? images[Math.floor(Math.random() * images.length)] : undefined;
+
+const subscribeToNothing = () => () => {};
+const emptySelectedImages: Record<string, { card?: string; modal?: string }> =
+  {};
+
 export function ProjectsShowcase({ projects }: { projects: Project[] }) {
   const [selected, setSelected] = useState<Project | null>(null);
+  const randomImages = useMemo(
+    () =>
+      Object.fromEntries(
+        projects.map((project) => [
+          project.slug,
+          {
+            card: pickRandomImage(project.cardImageSrcs),
+            modal: pickRandomImage(project.imageSrcs),
+          },
+        ]),
+      ),
+    [projects],
+  );
+  const selectedImages = useSyncExternalStore(
+    subscribeToNothing,
+    () => randomImages,
+    () => emptySelectedImages,
+  );
 
   const curated = selected ? curatedContributors(selected.contributors) : [];
   const contributorsFromGitHub = selected
@@ -74,10 +73,9 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
     <>
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((project) => {
-          const cardImage = projectCardImages[project.slug];
-          const cardBackground = cardImage?.kind === "diagram"
-            ? "bg-black"
-            : projectVisuals[project.slug] ?? "bg-[var(--utoss-surface-2)]";
+          const cardImage = selectedImages[project.slug]?.card;
+          const cardBackground =
+            projectVisuals[project.slug] ?? "bg-[var(--utoss-surface-2)]";
 
           return (
             <article
@@ -92,20 +90,14 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
                 <div
                   className={`relative flex aspect-[16/9] w-full flex-col justify-end overflow-hidden border-b border-[var(--utoss-border)] p-6 ${cardBackground}`}
                 >
-                  {cardImage?.kind === "diagram" ? (
+                  {cardImage ? (
                     <Image
-                      src={cardImage.src}
-                      alt={cardImage.alt}
+                      src={cardImage}
+                      alt={`${project.name} project`}
                       fill
                       unoptimized
                       sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw"
                       className="object-contain p-6 saturate-50 opacity-80 sm:p-8"
-                    />
-                  ) : cardImage?.kind === "ascii" ? (
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-cover bg-center opacity-80 mix-blend-screen"
-                      style={{ backgroundImage: `url("${cardImage.src}")` }}
                     />
                   ) : (
                     <>
@@ -186,12 +178,13 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
       >
         {selected ? (
           <div className="space-y-8">
-            {selected.imageSrc ? (
+            {selectedImages[selected.slug]?.modal ? (
               <div className="relative aspect-[21/9] overflow-hidden rounded-2xl border border-[var(--utoss-border)]">
                 <Image
-                  src={selected.imageSrc}
+                  src={selectedImages[selected.slug].modal!}
                   alt={`${selected.name} team`}
                   fill
+                  unoptimized
                   className="object-cover"
                   sizes="(min-width: 1024px) 900px, 100vw"
                 />

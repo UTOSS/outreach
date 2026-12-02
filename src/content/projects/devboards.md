@@ -9,6 +9,7 @@ difficulty: Intermediate
 repo: UTOSS/UTOSS_devboard_rtl_2026
 leads: Robert, Nishi
 contributors: Julian Poon, Abhishek Nimalan, Apurva Agrawal, Janice (Nahyun) Ahn, Yuxuan
+cardImage: /devboards-ascii.svg
 techStack: KiCad, PCB Design, FPGA, Hardware Bring-up
 ---
 

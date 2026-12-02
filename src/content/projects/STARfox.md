@@ -9,4 +9,5 @@ difficulty: Beginner
 repo: mozilla/fx-desktop-qa-automation
 leads: Edwyn Zhou, Vir Patel
 contributors: Edwyn Zhou, Vir Patel, Andrew Tu
+cardImage: /starfox-ascii.svg
 ---

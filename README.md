@@ -87,7 +87,10 @@ difficulty: Intermediate
 repo: UTOSS/risc-v
 leads: Lead One, Lead Two
 contributors: '*'
-image: /project-image.png
+image:
+  - /project-detail-1.png
+  - /project-detail-2.png
+cardImage: /project-card.png
 techStack: FPGA, ASIC
 ---
 
@@ -96,7 +99,12 @@ Project overview in Markdown.
 
 Supported frontmatter fields:
 
-- `name`, `description`, and `image` set the card's title, summary, and image.
+- `name` and `description` set the card's title and summary. `cardImage` sets
+  the project-card image, while `image` sets the image shown in the project
+  modal. Both fields accept one image or multiple images; when multiple are
+  provided, one is chosen at random on each page load.
+- Images can be a comma-separated value or a YAML list, and can use a path under
+  `src/public/` (for example, `/project-card.png`) or an image URL.
 - `order` controls card order (lower numbers appear first).
 - `tags`, `languages`, `leads`, `contributors`, and `techStack` are
   comma-separated lists. `language` is also accepted as an alias for
