@@ -69,10 +69,53 @@ Only `/` is a page route. Legacy paths such as `/projects`, `/leadership`,
 
 ## Updating content
 
-### Projects and shared content
+### Projects
 
-Project data lives in `src/lib/mock.ts`. Project cards and the project modal read
-from this file.
+Each project is a Markdown file in `src/content/projects/`, named with its URL
+slug (for example, `risc-v-cpu.md`). The file's frontmatter controls the project
+card and metadata; the Markdown body is the fallback Overview content.
+
+```md
+---
+name: RISC-V CPU
+order: 1
+description: An open source RISC-V core built by UTOSS.
+tags: hardware, computer architecture, FPGA
+languages: SystemVerilog
+status: Active
+difficulty: Intermediate
+repo: UTOSS/risc-v
+leads: Lead One, Lead Two
+contributors: '*'
+image: /project-image.png
+techStack: FPGA, ASIC
+---
+
+Project overview in Markdown.
+```
+
+Supported frontmatter fields:
+
+- `name`, `description`, and `image` set the card's title, summary, and image.
+- `order` controls card order (lower numbers appear first).
+- `tags`, `languages`, `leads`, `contributors`, and `techStack` are
+  comma-separated lists. `language` is also accepted as an alias for
+  `languages`.
+- `status` must be `Active`, `Looking for maintainers`, or `Maintenance`.
+- `difficulty` must be `Beginner`, `Intermediate`, or `Advanced`.
+- `repo` is an optional GitHub repository in `owner/name` format.
+
+When `repo` is set, the site refreshes the repository's stars, forks, and last
+push time, and uses its README and contributing guide in the project modal when
+available. Without a repository README or contributing guide, local content
+can be used as a fallback. To provide a local contributing guide, add
+`<!-- contributing -->` to the Markdown body; content after it appears in the
+Contributing tab.
+
+Set `contributors: '*'` to load contributors from GitHub when a visitor opens
+the contributors view (requires `repo`). Otherwise, list contributor names in
+the frontmatter to display a curated list. The project loader and GitHub
+fallback behavior are implemented in `src/lib/projects.ts`.
 
 ### Leadership
 
