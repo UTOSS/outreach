@@ -30,6 +30,38 @@ const dateFromKey = (key: string) => new Date(`${key}T12:00:00Z`);
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
+const EVENT_COLORS = [
+  "#60a5fa",
+  "#4ade80",
+  "#c084fc",
+  "#fb923c",
+  "#f472b6",
+  "#2dd4bf",
+  "#facc15",
+  "#22d3ee",
+] as const;
+
+const getEventGroup = (title: string) => {
+  const normalizedTitle = title.trim().toLowerCase();
+  if (/^firefox team meeting\b/.test(normalizedTitle)) return "firefox";
+  if (/^devboards sync\b/.test(normalizedTitle)) return "devboards";
+  if (/^risc-v\b/.test(normalizedTitle)) return "risc-v";
+  if (/^winter break\b/.test(normalizedTitle)) return "winter-break";
+  if (/^utoss devboard lead interview\b/.test(normalizedTitle)) {
+    return "devboard-interview";
+  }
+  return normalizedTitle;
+};
+
+const getEventColor = (title: string) => {
+  const group = getEventGroup(title);
+  let hash = 0;
+  for (const character of group) {
+    hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+  }
+  return EVENT_COLORS[hash % EVENT_COLORS.length];
+};
+
 const getMonthKey = (date: Date) =>
   getDateKey(date, CALENDAR_TIME_ZONE).slice(0, 7);
 
@@ -368,33 +400,40 @@ export function ScheduleShowcase({
                             }}
                           />
                         ))}
-                        {segments.map(({ event, startColumn, columnSpan, laneIndex }) => (
-                          <div
-                            key={`${event.id}-${weekIndex}`}
-                            role="gridcell"
-                            aria-label={`${event.title}, ${formatFullDate(event)}`}
-                            aria-colindex={startColumn + 1}
-                            aria-colspan={columnSpan}
-                            className="min-w-0 px-1"
-                            style={{
-                              gridColumn: `${startColumn + 1} / span ${columnSpan}`,
-                              gridRow: laneIndex + 1,
-                            }}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => setSelected(event)}
+                        {segments.map(({ event, startColumn, columnSpan, laneIndex }) => {
+                          const color = getEventColor(event.title);
+                          const tint = `color-mix(in srgb, ${color} 16%, var(--utoss-surface-2))`;
+                          const stripe = `color-mix(in srgb, ${color} 28%, transparent)`;
+
+                          return (
+                            <div
+                              key={`${event.id}-${weekIndex}`}
+                              role="gridcell"
                               aria-label={`${event.title}, ${formatFullDate(event)}`}
-                              className="h-6 w-full truncate rounded-sm border-l-2 border-[var(--utoss-border-strong)] bg-[var(--utoss-surface-2)] px-2 text-left text-[11px] font-medium leading-6 text-[var(--utoss-text)] hover:bg-[var(--utoss-border)]"
+                              aria-colindex={startColumn + 1}
+                              aria-colspan={columnSpan}
+                              className="min-w-0 px-1"
                               style={{
-                                backgroundImage:
-                                  "repeating-linear-gradient(135deg, var(--utoss-border) 0px, var(--utoss-border) 1px, var(--utoss-surface-2) 1px, var(--utoss-surface-2) 6px)",
+                                gridColumn: `${startColumn + 1} / span ${columnSpan}`,
+                                gridRow: laneIndex + 1,
                               }}
                             >
-                              {event.title}
-                            </button>
-                          </div>
-                        ))}
+                              <button
+                                type="button"
+                                onClick={() => setSelected(event)}
+                                aria-label={`${event.title}, ${formatFullDate(event)}`}
+                                className="h-6 w-full truncate rounded-sm border-l-2 px-2 text-left text-[11px] font-medium leading-6 text-[var(--utoss-text)] transition-[filter] hover:brightness-125"
+                                style={{
+                                  borderLeftColor: color,
+                                  backgroundColor: tint,
+                                  backgroundImage: `repeating-linear-gradient(135deg, ${stripe} 0px, ${stripe} 1px, transparent 1px, transparent 6px)`,
+                                }}
+                              >
+                                {event.title}
+                              </button>
+                            </div>
+                          );
+                        })}
                       </div>
                     ) : null}
 
@@ -412,22 +451,31 @@ export function ScheduleShowcase({
                             role="gridcell"
                             className="min-h-20 bg-[var(--utoss-bg)] p-1.5 md:p-2"
                           >
-                            {dayEvents.map((event) => (
-                              <button
-                                key={event.id}
-                                type="button"
-                                onClick={() => setSelected(event)}
-                                aria-label={`${event.title}, ${formatTimeRange(event)}`}
-                                className="mb-1 w-full rounded-sm border-l-2 border-[var(--utoss-border-strong)] bg-[var(--utoss-surface-2)] px-1.5 py-1 text-left transition-colors hover:bg-[var(--utoss-border)] sm:px-2"
-                              >
-                                <span className="block text-[10px] leading-4 text-[var(--utoss-muted)]">
-                                  {formatTimeRange(event)}
-                                </span>
-                                <span className="line-clamp-2 block break-words text-[11px] font-medium leading-4 text-[var(--utoss-text)]">
-                                  {event.title}
-                                </span>
-                              </button>
-                            ))}
+                            {dayEvents.map((event) => {
+                              const color = getEventColor(event.title);
+                              const tint = `color-mix(in srgb, ${color} 16%, var(--utoss-surface-2))`;
+
+                              return (
+                                <button
+                                  key={event.id}
+                                  type="button"
+                                  onClick={() => setSelected(event)}
+                                  aria-label={`${event.title}, ${formatTimeRange(event)}`}
+                                  className="mb-1 w-full rounded-sm border-l-2 px-1.5 py-1 text-left transition-[filter] hover:brightness-125 sm:px-2"
+                                  style={{
+                                    borderLeftColor: color,
+                                    backgroundColor: tint,
+                                  }}
+                                >
+                                  <span className="block text-[10px] leading-4 text-[var(--utoss-muted)]">
+                                    {formatTimeRange(event)}
+                                  </span>
+                                  <span className="line-clamp-2 block break-words text-[11px] font-medium leading-4 text-[var(--utoss-text)]">
+                                    {event.title}
+                                  </span>
+                                </button>
+                              );
+                            })}
                           </div>
                         );
                       })}
