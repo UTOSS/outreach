@@ -15,17 +15,6 @@ import {
 } from "@/lib/project-contributors";
 import type { Project } from "@/lib/projects";
 
-const projectVisuals: Record<string, string> = {
-  "risc-v-cpu":
-    "bg-[radial-gradient(circle_at_top_left,rgba(88,166,255,0.6),transparent_48%),linear-gradient(135deg,#0f172a,#111827_52%,#1e3a8a)]",
-  firefox:
-    "bg-[radial-gradient(circle_at_top,rgba(249,115,22,0.58),transparent_44%),linear-gradient(135deg,#1f2937,#0f172a_52%,#7c2d12)]",
-  devboards:
-    "bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.55),transparent_46%),linear-gradient(135deg,#111827,#0b1220_52%,#134e4a)]",
-  STARfox:
-    "bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.45),transparent_48%),linear-gradient(135deg,#172033,#111827_52%,#164e63)]",
-};
-
 const projectGithubUrls: Record<string, string> = {
   "risc-v-cpu": "https://github.com/UTOSS/risc-v",
   devboards: "https://github.com/UTOSS/Devboards_PCB_2026",
@@ -74,8 +63,6 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((project) => {
           const cardImage = selectedImages[project.slug]?.card;
-          const cardBackground =
-            projectVisuals[project.slug] ?? "bg-[var(--utoss-surface-2)]";
 
           return (
             <article
@@ -88,7 +75,7 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
                 className="flex flex-1 flex-col text-left"
               >
                 <div
-                  className={`relative flex aspect-[16/9] w-full flex-col justify-end overflow-hidden border-b border-[var(--utoss-border)] p-6 ${cardBackground}`}
+                  className="relative flex aspect-[16/9] w-full flex-col justify-end overflow-hidden border-b border-[var(--utoss-border)] bg-[#111827] p-6"
                 >
                   {cardImage ? (
                     <Image

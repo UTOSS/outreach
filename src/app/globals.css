@@ -11,7 +11,7 @@
   --utoss-accent: #ffffff;
   --utoss-header-bg: rgba(0, 0, 0, 0.82);
   --utoss-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
-  --utoss-grid-line: rgba(255, 255, 255, 0.045);
+  --utoss-grid-line: rgba(255, 255, 255, 0.1);
   --utoss-glow: rgba(255, 255, 255, 0.04);
   --utoss-radius: 16px;
   color-scheme: dark;
