@@ -2,8 +2,7 @@
 name: firefox
 order: 2
 description: Contributing to the development of Firefox, mainly to Desktop Frontend and Platform (Core, Web) areas.
-tags: Software, Browser, External
-languages: C++, Rust, JavaScript
+tags: Software, Browser, External, C++, Rust, JavaScript
 status: Active
 difficulty: Intermediate
 repo: mozilla-firefox/firefox
