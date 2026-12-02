@@ -11,12 +11,31 @@
   --utoss-accent: #ffffff;
   --utoss-header-bg: rgba(0, 0, 0, 0.82);
   --utoss-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+  --utoss-grid-line: rgba(255, 255, 255, 0.045);
+  --utoss-glow: rgba(255, 255, 255, 0.04);
   --utoss-radius: 16px;
+  color-scheme: dark;
 }
 
-/* The reference site flips from black to white once the landing page is
-   cleared. Every token moves with it so the whole page follows. */
-body.scrolled {
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --utoss-bg: #ffffff;
+    --utoss-surface: #f7f7f7;
+    --utoss-surface-2: #efefef;
+    --utoss-border: rgba(0, 0, 0, 0.12);
+    --utoss-border-strong: rgba(0, 0, 0, 0.38);
+    --utoss-text: #0a0a0a;
+    --utoss-muted: #5c5c5c;
+    --utoss-accent: #000000;
+    --utoss-header-bg: rgba(255, 255, 255, 0.86);
+    --utoss-shadow: 0 30px 90px rgba(0, 0, 0, 0.14);
+    --utoss-grid-line: rgba(0, 0, 0, 0.05);
+    --utoss-glow: rgba(0, 0, 0, 0.035);
+    color-scheme: light;
+  }
+}
+
+:root[data-theme="light"] {
   --utoss-bg: #ffffff;
   --utoss-surface: #f7f7f7;
   --utoss-surface-2: #efefef;
@@ -27,6 +46,9 @@ body.scrolled {
   --utoss-accent: #000000;
   --utoss-header-bg: rgba(255, 255, 255, 0.86);
   --utoss-shadow: 0 30px 90px rgba(0, 0, 0, 0.14);
+  --utoss-grid-line: rgba(0, 0, 0, 0.05);
+  --utoss-glow: rgba(0, 0, 0, 0.035);
+  color-scheme: light;
 }
 
 @theme inline {
@@ -117,15 +139,55 @@ body {
   color: rgba(255, 255, 255, 0.45);
 }
 
-/* Monochrome brand marks: white on the dark landing page, black once the
-   page has flipped to its light state. */
+/* Monochrome brand marks: white in dark theme, black in light theme. */
 .u-mark {
   filter: brightness(0) invert(1);
-  transition: filter 0.5s ease;
 }
 
-body.scrolled .u-mark {
+.u-mark-inverse {
   filter: brightness(0);
+}
+
+.u-theme-dark-only {
+  display: block;
+}
+
+.u-theme-light-only {
+  display: none;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .u-mark {
+    filter: brightness(0);
+  }
+
+  :root:not([data-theme="dark"]) .u-mark-inverse {
+    filter: brightness(0) invert(1);
+  }
+
+  :root:not([data-theme="dark"]) .u-theme-dark-only {
+    display: none;
+  }
+
+  :root:not([data-theme="dark"]) .u-theme-light-only {
+    display: block;
+  }
+}
+
+:root[data-theme="light"] .u-mark {
+  filter: brightness(0);
+}
+
+:root[data-theme="light"] .u-mark-inverse {
+  filter: brightness(0) invert(1);
+}
+
+:root[data-theme="light"] .u-theme-dark-only {
+  display: none;
+}
+
+:root[data-theme="light"] .u-theme-light-only {
+  display: block;
 }
 
 .u-heading {
@@ -209,8 +271,8 @@ body.scrolled .u-mark {
 
 .u-grid-lines {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(var(--utoss-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--utoss-grid-line) 1px, transparent 1px);
   background-size: 72px 72px;
   -webkit-mask-image: radial-gradient(circle at center, black 20%, transparent 72%);
   mask-image: radial-gradient(circle at center, black 20%, transparent 72%);

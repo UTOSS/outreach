@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { ThemeSwitcher } from "@/components/theme-toggle";
+
 const socials = [
   { href: "https://www.linkedin.com/company/utoss/", label: "LinkedIn" },
   { href: "https://www.instagram.com/ut_oss", label: "Instagram" },
@@ -45,7 +47,8 @@ export function Footer() {
               </Link>
             ))}
           </div>
-          <div className="flex items-center gap-4 text-xs text-[var(--utoss-muted)]">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--utoss-muted)]">
+            <ThemeSwitcher />
             <span>&copy; {new Date().getFullYear()} UTOSS</span>
             <span aria-hidden="true">/</span>
             <Link href="#hero" className="u-link">

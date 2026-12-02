@@ -268,7 +268,7 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
                     alt=""
                     width={24}
                     height={24}
-                    className="h-6 w-6 brightness-0 invert"
+                    className="u-mark-inverse h-6 w-6"
                   />
                   <span>View on GitHub</span>
                 </Link>

@@ -64,18 +64,18 @@ export default async function HomePage() {
 
       <section id="join" className="border-t border-[var(--utoss-border)]">
         <div className="mx-auto w-full max-w-6xl px-6 py-20 md:py-28">
-          <div className="relative mx-auto max-w-4xl overflow-hidden rounded-[28px] bg-black text-white">
+          <div className="relative mx-auto max-w-4xl overflow-hidden rounded-[28px] border border-[var(--utoss-border)] bg-[var(--utoss-surface)] text-[var(--utoss-text)]">
             <div
               aria-hidden="true"
               className="u-grid-lines pointer-events-none absolute inset-0 opacity-60"
             />
             <div className="relative p-8 md:p-14 lg:p-16">
               <div>
-                <p className="u-label u-label-inverse">Join us</p>
+                <p className="u-label">Join us</p>
                 <h2 className="mt-5 max-w-xl text-[clamp(2rem,4vw,3.4rem)] font-semibold leading-[1.02] tracking-[-0.045em]">
                   No application. No interviews. Everyone is welcome.
                 </h2>
-                <p className="mt-5 max-w-lg text-sm leading-7 text-white/60 md:text-base">
+                <p className="mt-5 max-w-lg text-sm leading-7 text-[var(--utoss-muted)] md:text-base">
                   Start by showing up and contributing to work you care about.
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -96,7 +96,7 @@ export default async function HomePage() {
                   </Link>
                   <Link
                     href="mailto:utoss.execs@gmail.com"
-                    className="inline-flex h-12 items-center justify-center rounded-full border border-white/30 px-7 text-sm font-medium text-white transition-colors hover:border-white/60 hover:bg-white/5"
+                    className="inline-flex h-12 items-center justify-center rounded-full border border-[var(--utoss-border-strong)] px-7 text-sm font-medium text-[var(--utoss-text)] transition-colors hover:bg-[var(--utoss-surface-2)]"
                   >
                     Email the execs
                   </Link>

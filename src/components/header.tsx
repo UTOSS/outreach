@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { ThemeSwitcher, ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -36,27 +37,15 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const hero = document.getElementById("hero");
-
     const onScroll = () => {
-      const scrollPosition = window.scrollY;
-      const threshold = hero
-        ? hero.offsetTop + hero.offsetHeight - 250
-        : window.innerHeight * 0.8;
-      const isScrolled = scrollPosition > threshold;
-
-      setScrolled(isScrolled);
-      document.body.classList.toggle("scrolled", isScrolled);
+      setScrolled(window.scrollY > 16);
     };
 
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
 
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      document.body.classList.remove("scrolled");
     };
   }, []);
 
@@ -228,6 +217,8 @@ export function Header() {
             ))}
           </div>
 
+          <ThemeToggle />
+
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
@@ -284,7 +275,7 @@ export function Header() {
             </Link>
           ))}
 
-          <div className="mt-auto flex items-center justify-between gap-5 border-t border-[var(--utoss-border)] py-6">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-5 border-t border-[var(--utoss-border)] py-6">
             <div className="flex items-center gap-5">
               {socials.map((social) => (
                 <Link
@@ -298,6 +289,7 @@ export function Header() {
                 </Link>
               ))}
             </div>
+            <ThemeSwitcher />
           </div>
         </nav>
       </div>
