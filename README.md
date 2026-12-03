@@ -138,9 +138,9 @@ not embedded as an iframe.
 - Sync, recurrence expansion, and event normalization: `src/lib/calendar.ts`
 - Rendered schedule: `src/components/schedule-showcase.tsx`
 
-The feed is expanded for the next 90 days and the page revalidates hourly, so
-calendar changes appear without a redeploy. The calendar must remain publicly
-readable for the feed to load.
+The feed is expanded for the next 90 days and the page revalidates every three
+minutes, so calendar changes appear without a redeploy. The calendar must remain
+publicly readable for the feed to load.
 
 ### Blog
 

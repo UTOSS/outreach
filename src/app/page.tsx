@@ -8,7 +8,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { getUpcomingCalendarEvents } from "@/lib/calendar";
 import { getProjects } from "@/lib/projects";
 
-export const revalidate = 300;
+export const revalidate = 180;
 
 export default async function HomePage() {
   const scheduleInitialDate = new Date().toISOString();

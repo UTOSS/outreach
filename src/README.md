@@ -27,7 +27,9 @@ scroll, following the UTOSS community site aesthetic.
 
 Blog posts are written as markdown files with simple frontmatter (`title`, `date`, `author`, `tags`, `summary`). The blog modal renders the markdown body with full typography. The blog section is currently hidden in `app/page.tsx` until the team has posts ready to publish.
 
-The Schedule section is generated from the public UTOSS Google Calendar ICS feed. Recurring events are expanded server-side for the next 90 days and the page revalidates hourly.
+The Schedule section is generated from the public UTOSS Google Calendar ICS
+feed. Recurring events are expanded server-side for the next 90 days, and the
+feed and page revalidate every three minutes.
 
 Project details, event details, and leadership profiles open in modals so the
 one-page layout stays intact. Old multi-page URLs redirect to the matching

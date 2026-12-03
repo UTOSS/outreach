@@ -221,7 +221,7 @@ async function fetchRepoMarkdown(
     try {
       const response = await fetch(
         `https://raw.githubusercontent.com/${repo}/HEAD/${file}`,
-        { next: { revalidate: 3600 } },
+        { next: { revalidate: 300 } },
       );
 
       if (response.status === 404) continue;
