@@ -7,7 +7,7 @@ status: Active
 difficulty: Intermediate
 repo: mozilla-firefox/firefox
 leads: Diego Ciudad Real Escalante, Seva Alipov
-contributors: Edwyn Zhou, Diego Ciudad Real Escalante, Harshit Sohaney, Seva Alipov, Loago Zambe, Vir Patel, Jason Salerno
+contributors: Edwyn Zhou, Diego Ciudad Real Escalante, Harshit Sohaney, Seva Alipov, Loago Zambe, Vir Patel, Jason Salerno, Andrew Tu
 image: /firefox.jpg
 cardImage:
   - /firefox-mascot-ball-balance-rgb.png
