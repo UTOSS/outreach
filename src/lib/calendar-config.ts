@@ -1,4 +1,5 @@
-export const CALENDAR_ID = "utoss.execs@gmail.com";
+export const CALENDAR_ID =
+  "d7c356ac3e44bb485c163bdb361c79cab3ef9e7fca94d57434e7d15817d7e96f@group.calendar.google.com";
 export const CALENDAR_TIME_ZONE = "America/Toronto";
 export const CALENDAR_MONTHS_AROUND_TODAY = 3;
 export const CALENDAR_REVALIDATE_SECONDS = 300;

@@ -19,28 +19,6 @@ export type CalendarEvent = {
 };
 
 const MAX_RECURRENCE_STEPS = 2000;
-const MANUAL_CALENDAR_EVENTS: CalendarEvent[] = [
-  {
-    id: "manual-winter-break-2026",
-    title: "Winter break",
-    description: "",
-    location: "",
-    start: "2026-12-05T00:00:00.000Z",
-    end: "2027-01-07T00:00:00.000Z",
-    allDay: true,
-    recurring: false,
-    online: false,
-  },
-];
-
-const getManualCalendarEvents = (now: Date) => {
-  const { start: rangeStart, end: rangeEnd } = getCalendarDateRange(now);
-
-  return MANUAL_CALENDAR_EVENTS.filter(
-    (event) =>
-      new Date(event.end) >= rangeStart && new Date(event.start) < rangeEnd,
-  );
-};
 
 const decodeEntities = (value: string) =>
   value
@@ -193,14 +171,9 @@ export async function getUpcomingCalendarEvents(
       throw new Error(`Calendar request failed with ${response.status}`);
     }
 
-    return [
-      ...parseCalendarEvents(await response.text(), now),
-      ...getManualCalendarEvents(now),
-    ].sort(
-      (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime(),
-    );
+    return parseCalendarEvents(await response.text(), now);
   } catch (error) {
     console.error("Unable to load the UTOSS Google Calendar feed", error);
-    return getManualCalendarEvents(now);
+    return [];
   }
 }
