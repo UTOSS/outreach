@@ -15,11 +15,6 @@ import {
 } from "@/lib/project-contributors";
 import type { Project } from "@/lib/projects";
 
-const projectGithubUrls: Record<string, string> = {
-  "risc-v-cpu": "https://github.com/UTOSS/risc-v",
-  devboards: "https://github.com/UTOSS/Devboards_PCB_2026",
-};
-
 const getProjectTags = (project: Project) =>
   Array.from(new Set([...project.tags, ...project.techStack]));
 
@@ -124,10 +119,7 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
               <div className="flex items-center justify-between px-6 pb-5">
                 {project.repo ? (
                   <Link
-                    href={
-                      projectGithubUrls[project.slug] ??
-                      `https://github.com/${project.repo}`
-                    }
+                    href={`https://github.com/${project.repo}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`View ${project.name} on GitHub`}
@@ -232,28 +224,27 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
               </div>
             ) : null}
 
-            <div className="flex flex-wrap items-center gap-3">
-              <Button asChild>
-                <Link
-                  href={
-                    projectGithubUrls[selected.slug] ??
-                    `https://github.com/${selected.repo ?? "UTOSS"}`
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`View ${selected.name} on GitHub`}
-                >
-                  <Image
-                    src="/GitHub_Invertocat_White_Clearspace.svg"
-                    alt=""
-                    width={24}
-                    height={24}
-                    className="u-mark-inverse h-6 w-6"
-                  />
-                  <span>View on GitHub</span>
-                </Link>
-              </Button>
-            </div>
+            {selected.repo ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <Button asChild>
+                  <Link
+                    href={`https://github.com/${selected.repo}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`View ${selected.name} on GitHub`}
+                  >
+                    <Image
+                      src="/GitHub_Invertocat_White_Clearspace.svg"
+                      alt=""
+                      width={24}
+                      height={24}
+                      className="u-mark-inverse h-6 w-6"
+                    />
+                    <span>View on GitHub</span>
+                  </Link>
+                </Button>
+              </div>
+            ) : null}
           </div>
         ) : null}
       </Modal>
