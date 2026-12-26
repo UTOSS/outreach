@@ -4,10 +4,71 @@ import { isValidElement, useEffect, useId, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import type { Components } from "react-markdown";
 import mermaid from "mermaid";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 
 import { Card } from "@/components/ui/card";
 import type { Project } from "@/lib/projects";
+
+const TABLE_VALIGN_TAGS = new Set([
+  "table",
+  "thead",
+  "tbody",
+  "tfoot",
+  "tr",
+  "th",
+  "td",
+]);
+const VALID_VALIGNS = new Set(["top", "middle", "bottom", "baseline"]);
+
+type HastNode = {
+  type: string;
+  tagName?: string;
+  properties?: Record<string, unknown>;
+  children?: HastNode[];
+};
+
+const rehypeTableValign = () => (tree: HastNode) => {
+  const visitNode = (node: HastNode) => {
+    if (
+      node.type === "element" &&
+      node.properties &&
+      "vAlign" in node.properties
+    ) {
+      const rawValign = node.properties.vAlign;
+      delete node.properties.vAlign;
+
+      if (
+        node.tagName &&
+        TABLE_VALIGN_TAGS.has(node.tagName) &&
+        typeof rawValign === "string"
+      ) {
+        const valign = rawValign.toLowerCase();
+        if (VALID_VALIGNS.has(valign)) {
+          const existingStyle =
+            typeof node.properties.style === "string"
+              ? node.properties.style.trim()
+              : "";
+          const prefix =
+            existingStyle && !existingStyle.endsWith(";")
+              ? `${existingStyle}; `
+              : existingStyle
+                ? `${existingStyle} `
+                : "";
+          node.properties.style = `${prefix}vertical-align: ${valign}`;
+        }
+      }
+    }
+
+    node.children?.forEach(visitNode);
+  };
+
+  visitNode(tree);
+};
+
+const remarkPlugins = [remarkGfm];
+const rehypePlugins = [rehypeRaw, rehypeSanitize, rehypeTableValign];
 
 const isAbsolute = (url: string) =>
   /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url);
@@ -126,13 +187,15 @@ const createMarkdownComponents = (repo?: string): Components => ({
       {children}
     </a>
   ),
-  img: ({ src, alt }) => (
+  img: ({ src, alt, width, height }) => (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={resolveUrl(repo, typeof src === "string" ? src : undefined, "raw")}
       alt={alt ?? ""}
+      width={width}
+      height={height}
       loading="lazy"
-      className="max-w-full rounded-xl border border-[var(--utoss-border)]"
+      className="inline-block max-w-full rounded-xl border border-[var(--utoss-border)]"
     />
   ),
   blockquote: ({ children }) => (
@@ -164,25 +227,31 @@ const createMarkdownComponents = (repo?: string): Components => ({
   },
   table: ({ children }) => (
     <div className="u-scrollbar my-5 max-w-full overflow-x-auto rounded-lg border border-[var(--utoss-border)]">
-      <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
+      <table className="w-full min-w-[36rem] border-collapse text-left text-sm [&_tbody_tr:last-child_td]:border-b-0 [&_thead]:border-b [&_thead]:border-[var(--utoss-border-strong)]">
         {children}
       </table>
     </div>
   ),
-  th: ({ children, style, ...props }) => (
+  th: ({ children, style, colSpan, rowSpan, scope, headers, abbr }) => (
     <th
-      className="border-b border-[var(--utoss-border-strong)] bg-[var(--utoss-surface-2)] px-3 py-2 text-left text-xs font-semibold uppercase"
+      colSpan={colSpan}
+      rowSpan={rowSpan}
+      scope={scope}
+      headers={headers}
+      abbr={abbr}
+      className="border-b border-r border-[var(--utoss-border)] bg-[var(--utoss-surface-2)] px-3 py-2 text-left text-xs font-semibold text-[var(--utoss-text)] last:border-r-0"
       style={style}
-      {...props}
     >
       {children}
     </th>
   ),
-  td: ({ children, style, ...props }) => (
+  td: ({ children, style, colSpan, rowSpan, headers }) => (
     <td
-      className="border-b border-[var(--utoss-border)] px-3 py-2 align-top text-sm text-[var(--utoss-muted)]"
+      colSpan={colSpan}
+      rowSpan={rowSpan}
+      headers={headers}
+      className="border-b border-r border-[var(--utoss-border)] px-3 py-2 align-top text-sm tabular-nums text-[var(--utoss-muted)] last:border-r-0"
       style={style}
-      {...props}
     >
       {children}
     </td>
@@ -218,7 +287,8 @@ export function ProjectTabs({ project }: { project: Project }) {
           <div className="space-y-4">
             <ReactMarkdown
               components={markdownComponents}
-              remarkPlugins={[remarkGfm]}
+              remarkPlugins={remarkPlugins}
+              rehypePlugins={rehypePlugins}
             >
               {project.readme}
             </ReactMarkdown>
